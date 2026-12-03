@@ -33,6 +33,18 @@
   .login input { width: 100%; padding: 12px; border: 1px solid rgba(0,0,0,.18); margin-bottom: 12px; font: inherit; }
   .login button { width: 100%; padding: 12px; background: var(--gold); border: 0; font-weight: 600; letter-spacing: .06em; cursor: pointer; font: inherit; }
   .erro { color: var(--down); font-size: .85rem; min-height: 1.2em; margin: 0 0 8px; }
+  .login .passos { font-size: .88rem; line-height: 1.5; color: var(--ink); margin: 0 0 14px; padding-left: 18px; }
+  .login .link { display: inline; width: auto; padding: 0; margin: 0; background: none; border: 0; color: #8a6d2f; text-decoration: underline; font-size: .85rem; font-weight: 400; letter-spacing: 0; cursor: pointer; }
+  .login .rodape { margin: 14px 0 0; text-align: center; font-size: .85rem; }
+  .login .sec { background: #fff; border: 1px solid var(--gold); font-weight: 400; margin-bottom: 8px; }
+  .login #codigo, .login #codigoCfg { text-align: center; letter-spacing: .25em; font-size: 1.2rem; }
+  .qr { text-align: center; margin: 0 0 10px; }
+  .qr svg { width: 220px; height: 220px; padding: 20px; background: #fff; border: 1px solid var(--line); }
+  .chave { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .9rem; letter-spacing: .04em; font-size: .82rem; word-break: normal; overflow-wrap: break-word; background: var(--bg); padding: 8px 10px; margin: 0 0 12px; text-align: center; user-select: all; }
+  .codes { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .95rem; columns: 2; list-style: none; padding: 10px 12px; margin: 0 0 12px; background: var(--bg); line-height: 1.8; }
+  .login label.chk { display: flex; gap: 8px; align-items: flex-start; font-size: .85rem; margin: 0 0 12px; cursor: pointer; }
+  .login label.chk input { width: auto; margin: 3px 0 0; }
+  .login button:disabled { opacity: .5; cursor: not-allowed; }
   .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
   .kpi { background: #fff; padding: 14px 16px; border-left: 2px solid var(--gold); }
   .kpi b { display: block; font-size: 1.7rem; font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -131,6 +143,41 @@
     <p style="margin:16px 0 0;text-align:center"><a href="/" style="color:#8a6d2f">Voltar ao site</a></p>
   </form>
 
+  <form class="login" id="codigoForm" hidden>
+    <h2>Verificação em duas etapas</h2>
+    <p id="codigoTxt">Abra o aplicativo autenticador e digite o código de 6 dígitos do painel.</p>
+    <input type="text" id="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="24" placeholder="000000" required>
+    <p class="erro" id="erroCodigo" role="alert"></p>
+    <button type="submit">Confirmar</button>
+    <p class="rodape"><button type="button" class="link" id="usarRec">Usar código de recuperação</button> · <button type="button" class="link" id="voltarSenha">Voltar</button></p>
+  </form>
+
+  <form class="login" id="config" hidden>
+    <h2>Ativar a segunda etapa</h2>
+    <ol class="passos">
+      <li>Instale um aplicativo autenticador (Google Authenticator, Microsoft Authenticator, Authy…).</li>
+      <li>Escaneie o QR code abaixo ou digite a chave.</li>
+      <li>Digite aqui o código de 6 dígitos que o aplicativo mostrar.</li>
+    </ol>
+    <div class="qr" id="qr" aria-label="QR code para o aplicativo autenticador"></div>
+    <div class="chave" id="chave"></div>
+    <p><strong>Este QR code e esta chave aparecem uma única vez.</strong> Depois de ativar, não será possível vê-los de novo.</p>
+    <input type="text" id="codigoCfg" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="000000" required>
+    <p class="erro" id="erroCfg" role="alert"></p>
+    <button type="submit">Ativar</button>
+    <p class="rodape"><button type="button" class="link" id="cfgVoltar">Cancelar</button></p>
+  </form>
+
+  <section class="login" id="recup" hidden>
+    <h2>Códigos de recuperação</h2>
+    <p>Guarde estes 8 códigos em lugar seguro (gerenciador de senhas ou papel). Cada um vale <strong>uma única vez</strong> e substitui o aplicativo se você perder o celular. <strong>Eles não serão mostrados de novo.</strong></p>
+    <ol class="codes" id="recCodigos"></ol>
+    <button type="button" class="sec" id="recCopiar">Copiar códigos</button>
+    <button type="button" class="sec" id="recBaixar">Baixar como arquivo de texto</button>
+    <label class="chk"><input type="checkbox" id="recOk"> Guardei os códigos em local seguro.</label>
+    <button type="button" id="recEntrar" disabled>Entrar no painel</button>
+  </section>
+
   <section id="painel" hidden>
     <div class="kpis" id="kpis"></div>
     <div class="grade">
@@ -180,7 +227,9 @@
   var API = 'https://nbhgumvxbjaosdupxzph.supabase.co/rest/v1/rpc/';
   var CHAVE = 'sb_publishable_T2tLyvBffPszI9rSGF-FfA_kPJTzpGn';
   var $ = function (id) { return document.getElementById(id); };
-  var senha = ''; try { senha = sessionStorage.getItem('rf-painel') || ''; } catch (e) {}
+  // A senha nunca fica guardada: depois das duas etapas o banco entrega uma sessão (8 h), que vale só nesta aba.
+  var sessao = '', ticket = '', sessaoNova = '';
+  try { sessao = sessionStorage.getItem('rf-painel-s') || ''; sessionStorage.removeItem('rf-painel'); } catch (e) {}
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var fmt = function (n) { return Number(n || 0).toLocaleString('pt-BR'); };
   var dur = function (s) { if (s == null) return '—'; s = Math.round(s); return s < 60 ? s + ' s' : Math.floor(s / 60) + ' min ' + (s % 60) + ' s'; };
@@ -188,7 +237,19 @@
 
   function rpc(nome, corpo) {
     return fetch(API + nome, { method: 'POST', headers: { apikey: CHAVE, Authorization: 'Bearer ' + CHAVE, 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) })
-      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error((j && j.message) || 'Falha'); if (j && j.erro) throw new Error(j.erro); return j; }); });
+      .then(function (r) { return r.json().then(function (j) {
+        if (!r.ok) throw new Error((j && j.message) || 'Falha');
+        if (j && j.erro) { if (/entre novamente/.test(j.erro)) encerrar('Sessão encerrada. Entre novamente.'); throw new Error(j.erro); }
+        return j;
+      }); });
+  }
+  function mostrar(qual) { ['login', 'codigoForm', 'config', 'recup'].forEach(function (id) { $(id).hidden = id !== qual; }); }
+  function encerrar(msg) {
+    try { sessionStorage.removeItem('rf-painel-s'); } catch (e) {}
+    sessao = ''; ticket = ''; sessaoNova = '';
+    $('painel').hidden = true; $('filtros').hidden = true; $('sair').hidden = true; $('contarAparelho').hidden = true; $('vis').hidden = true; document.body.classList.remove('vendo');
+    $('senha').value = ''; $('codigo').value = ''; $('codigoCfg').value = ''; $('qr').innerHTML = ''; $('chave').textContent = ''; $('recCodigos').innerHTML = '';
+    $('erro').textContent = msg || ''; mostrar('login');
   }
 
   // ---------- períodos ----------
@@ -328,10 +389,10 @@
 
   function carregar() {
     document.body.classList.add('carregando');
-    return rpc('painel_site', { p_senha: senha, p_inicio: periodo.ini ? periodo.ini.toISOString() : null, p_fim: periodo.fim ? periodo.fim.toISOString() : null })
+    return rpc('painel_resumo', { p_sessao: sessao, p_inicio: periodo.ini ? periodo.ini.toISOString() : null, p_fim: periodo.fim ? periodo.fim.toISOString() : null })
       .then(function (d) {
-        try { sessionStorage.setItem('rf-painel', senha); } catch (e) {}
-        $('login').hidden = true; $('painel').hidden = false; $('filtros').hidden = false; $('sair').hidden = false;
+        try { sessionStorage.setItem('rf-painel-s', sessao); } catch (e) {}
+        mostrar(null); $('painel').hidden = false; $('filtros').hidden = false; $('sair').hidden = false;
         if (!marcado) { marcado = true; try { if (localStorage.getItem('rf-sem-estatistica') === null) localStorage.setItem('rf-sem-estatistica', '1'); } catch (e) {} }
         pintarAparelho();
         render(d);
@@ -353,7 +414,7 @@
   var TITULOS = { visitas: 'Visitas', eventos: 'Eventos', ebooks: 'Cadastros de e-books', mensagens: 'Mensagens do formulário' };
 
   function exportarTabela(tabela, formato) {
-    return rpc('painel_exportar', { p_senha: senha, p_tabela: tabela, p_inicio: periodo.ini ? periodo.ini.toISOString() : null, p_fim: periodo.fim ? periodo.fim.toISOString() : null })
+    return rpc('painel_tabela', { p_sessao: sessao, p_tabela: tabela, p_inicio: periodo.ini ? periodo.ini.toISOString() : null, p_fim: periodo.fim ? periodo.fim.toISOString() : null })
       .then(function (linhas) {
         var base = 'site-' + tabela + '-' + hojeStr();
         if (!linhas.length) { alert('Não há registros desse tipo no período escolhido.'); return; }
@@ -473,7 +534,7 @@
   function fecharVis() { $('vis').hidden = true; document.body.classList.remove('vendo'); }
   function verTabela(tabela, botao) {
     var txt = botao.textContent; botao.textContent = 'Abrindo…'; botao.disabled = true;
-    rpc('painel_exportar', { p_senha: senha, p_tabela: tabela, p_inicio: periodo.ini ? periodo.ini.toISOString() : null, p_fim: periodo.fim ? periodo.fim.toISOString() : null })
+    rpc('painel_tabela', { p_sessao: sessao, p_tabela: tabela, p_inicio: periodo.ini ? periodo.ini.toISOString() : null, p_fim: periodo.fim ? periodo.fim.toISOString() : null })
       .then(function (linhas) {
         linhas = linhas || [];
         abrirVis(TITULOS[tabela], [{ cols: linhas.length ? Object.keys(linhas[0]) : [], linhas: linhas }],
@@ -513,15 +574,94 @@
       carregar().catch(function (e) { alert(e.message); });
     });
   });
-  $('login').addEventListener('submit', function (e) {
-    e.preventDefault(); senha = $('senha').value; $('erro').textContent = '';
-    carregar().catch(function (err) {
-      $('erro').textContent = /senha/.test(err.message) ? 'Senha incorreta.' : (/tentativas/.test(err.message) ? 'Muitas tentativas. Aguarde alguns minutos.' : 'Não foi possível carregar. Tente de novo.');
+  // ---------- entrada em duas etapas ----------
+  var libQr = function () { return window.qrcode ? Promise.resolve() : carregarScript('assets/vendor/painel/qrcode.js'); };
+  function msgErro(err) {
+    var m = (err && err.message) || '';
+    if (/tentativas/.test(m)) return 'Muitas tentativas. Aguarde alguns minutos.';
+    if (/^senha incorreta/.test(m)) return 'Senha incorreta.';
+    if (/código incorreto/.test(m)) return 'Código incorreto ou vencido. Confira a hora do celular e tente de novo.';
+    if (/expirada|indisponível|já configurada/.test(m)) return 'O tempo para concluir expirou. Informe a senha novamente.';
+    return 'Não foi possível concluir. Tente de novo.';
+  }
+  function falhou(err, campo) {
+    var m = (err && err.message) || '';
+    if (/expirada|indisponível|já configurada/.test(m)) { encerrar(msgErro(err)); return; }
+    $(campo).textContent = msgErro(err);
+  }
+  function ocupado(form, sim) { var b = form.querySelector('button[type=submit]'); if (b) b.disabled = sim; }
+  function irParaPainel(token) {
+    sessao = token; ticket = ''; sessaoNova = '';
+    $('recCodigos').innerHTML = '';
+    return carregar().catch(function (err) { encerrar(/entre novamente/.test((err && err.message) || '') ? 'Sessão encerrada. Entre novamente.' : 'Não foi possível carregar o painel. Tente de novo.'); });
+  }
+  function iniciarConfig() {
+    return rpc('painel_totp_iniciar', { p_ticket: ticket }).then(function (d) {
+      $('chave').textContent = String(d.segredo).replace(/(.{4})(?=.)/g, '$1 ');
+      $('qr').innerHTML = '';
+      return libQr().then(function () {
+        var q = window.qrcode(0, 'M'); q.addData(d.uri); q.make();
+        $('qr').innerHTML = q.createSvgTag({ cellSize: 5, margin: 0, scalable: true });
+      }).catch(function () { $('qr').textContent = 'Não foi possível desenhar o QR code. Digite a chave abaixo no aplicativo.'; })
+        .then(function () { $('codigoCfg').value = ''; $('erroCfg').textContent = ''; mostrar('config'); $('codigoCfg').focus(); });
     });
+  }
+  $('login').addEventListener('submit', function (e) {
+    e.preventDefault(); var f = $('login'); $('erro').textContent = ''; ocupado(f, true);
+    rpc('painel_entrar', { p_senha: $('senha').value })
+      .then(function (d) {
+        $('senha').value = ''; ticket = d.ticket;
+        if (d.etapa === 'configurar') return iniciarConfig();
+        $('codigo').value = ''; $('erroCodigo').textContent = ''; definirModoCodigo(false); mostrar('codigoForm'); $('codigo').focus();
+      })
+      .catch(function (err) { $('erro').textContent = msgErro(err); })
+      .then(function () { ocupado(f, false); });
   });
+  function definirModoCodigo(recuperacao) {
+    var c = $('codigo'); c.dataset.rec = recuperacao ? '1' : '';
+    c.setAttribute('inputmode', recuperacao ? 'text' : 'numeric'); c.placeholder = recuperacao ? 'XXXXX-XXXXX' : '000000'; c.style.letterSpacing = recuperacao ? '.1em' : '';
+    $('codigoTxt').textContent = recuperacao ? 'Digite um dos seus códigos de recuperação. Cada código vale uma única vez.' : 'Abra o aplicativo autenticador e digite o código de 6 dígitos do painel.';
+    $('usarRec').textContent = recuperacao ? 'Usar o aplicativo' : 'Usar código de recuperação'; c.value = '';
+  }
+  $('usarRec').addEventListener('click', function () { definirModoCodigo(!$('codigo').dataset.rec); $('codigo').focus(); });
+  $('voltarSenha').addEventListener('click', function () { ticket = ''; encerrar(''); });
+  $('cfgVoltar').addEventListener('click', function () { encerrar(''); });
+  $('codigoForm').addEventListener('submit', function (e) {
+    e.preventDefault(); var f = $('codigoForm'); $('erroCodigo').textContent = ''; ocupado(f, true);
+    rpc('painel_codigo', { p_ticket: ticket, p_codigo: $('codigo').value })
+      .then(function (d) {
+        $('codigo').value = '';
+        if (d.via === 'recuperacao') alert('Você entrou com um código de recuperação. Restam ' + d.recuperacao_restantes + ' código(s) sem uso.');
+        return irParaPainel(d.sessao);
+      })
+      .catch(function (err) { falhou(err, 'erroCodigo'); })
+      .then(function () { ocupado(f, false); });
+  });
+  $('config').addEventListener('submit', function (e) {
+    e.preventDefault(); var f = $('config'); $('erroCfg').textContent = ''; ocupado(f, true);
+    rpc('painel_totp_confirmar', { p_ticket: ticket, p_codigo: $('codigoCfg').value })
+      .then(function (d) {
+        sessaoNova = d.sessao; $('qr').innerHTML = ''; $('chave').textContent = ''; $('codigoCfg').value = '';
+        $('recCodigos').innerHTML = d.recuperacao.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('');
+        $('recOk').checked = false; $('recEntrar').disabled = true; mostrar('recup');
+      })
+      .catch(function (err) { falhou(err, 'erroCfg'); })
+      .then(function () { ocupado(f, false); });
+  });
+  var listaCodigos = function () { return Array.prototype.map.call($('recCodigos').children, function (li) { return li.textContent; }); };
+  $('recCopiar').addEventListener('click', function () {
+    var t = listaCodigos().join('\n'), b = $('recCopiar');
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { b.textContent = 'Copiado!'; }, function () { b.textContent = 'Não foi possível copiar; selecione e copie à mão'; });
+  });
+  $('recBaixar').addEventListener('click', function () {
+    baixar('codigos-de-recuperacao-painel.txt', 'Códigos de recuperação do painel (cada um vale uma única vez)\r\n\r\n' + listaCodigos().join('\r\n') + '\r\n', 'text/plain;charset=utf-8');
+  });
+  $('recOk').addEventListener('change', function () { $('recEntrar').disabled = !$('recOk').checked; });
+  $('recEntrar').addEventListener('click', function () { if ($('recOk').checked && sessaoNova) irParaPainel(sessaoNova); });
+  window.addEventListener('beforeunload', function (ev) { if (!$('recup').hidden) { ev.preventDefault(); ev.returnValue = ''; } });
   $('sair').addEventListener('click', function () {
-    try { sessionStorage.removeItem('rf-painel'); } catch (e) {}
-    senha = ''; $('painel').hidden = true; $('filtros').hidden = true; $('sair').hidden = true; $('login').hidden = false; $('senha').value = '';
+    var s = sessao; if (s) rpc('painel_sair', { p_sessao: s }).catch(function () {});
+    encerrar('');
   });
   var marcado = false;
   function pintarAparelho() {
@@ -534,7 +674,7 @@
     pintarAparelho();
   });
   definir('30');
-  if (senha) carregar().catch(function () { senha = ''; });
+  if (sessao) carregar().catch(function () { sessao = ''; });
 })();
 </script>
 </body>
