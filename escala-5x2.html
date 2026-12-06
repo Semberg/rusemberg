@@ -991,7 +991,7 @@ window.__pdfHTML=function(lead){
  const chkBlk=`<div class="bx"><h2>Conferência pela lei</h2><ul class="ck">${chk}</ul></div>`;
  const ptsBlk=pts.length?`<ul class="pt">${pts.slice(0,um?3:8).map(x=>`<li>${x.msg}</li>`).join('')}</ul>`:'';
  const law=`<p class="lw"><b>Base legal:</b> até 8h por dia (CF, art. 7º, XIII); 44h semanais até 15/12/2026, 42h de 16/12/2026 a 15/12/2027 e 40h depois (EC 141/2026); acima de 8h por dia só com acordo ou convenção (CLT, art. 59, § 2º; EC 141/2026, art. 7º). Duas folgas por semana (CF, art. 7º, XV), domingo ao menos a cada 3 semanas no comércio (Lei 10.101/2000) e no máximo 6 dias seguidos (OJ 410 do TST). Intervalo de 1h a 2h acima de 6h de trabalho (CLT, art. 71) e 11h entre jornadas (CLT, art. 66). Documento de apoio ao planejamento; a convenção coletiva da categoria pode exigir ajustes.</p>`;
- const ft=`<div class="ft"><span><b>Rusemberg Tavares Fernandes</b> · Advogado · OAB/PB 30.070</span><span>(83) 99606-9271 · rusemberg@rusemberg.adv.br · www.rusemberg.adv.br · @rusembergadv</span></div>`;
+ const ft=`<div class="ft"><span><b>Rusemberg Tavares Fernandes</b> · Advogado · OAB/PB 30.070</span><span>(83) 99606-9271 · rusemberg@rusemberg.adv.br · www.rusemberg.adv.br · @rusembergadv</span><span class="sl"><i>Inteligência jurídica:</i> resultados para as questões que impactam sua vida.</span></div>`;
  const sub=`${n} funcionário${n>1?'s':''} · funcionamento: ${dias}${S.fer?' e feriados':''} · gerada em ${hj}${lead&&lead.email?' para '+esc(lead.nome?lead.nome+' ('+lead.email+')':lead.email):''}`;
  /* quadro principal: horário de cada funcionário (chegada, descanso, saída), por período se mudar no dia 16 */
  const hrRows=[];F.forEach((f,e)=>{const g=new Map();linhas[e].forEach((p,j)=>{if(p.t!=='w')return;const pp=perD(D[idx[j]]);if(!g.has(p.k))g.set(p.k,{x:cod.get(p.k),ps:new Set(),dias:0,dw:[]});const o=g.get(p.k);o.ps.add(pp);o.dias++;o.dw.push(D[idx[j]].dow)});
@@ -1058,7 +1058,7 @@ table.hr td.hh{font:700 10.5pt "Libre Baskerville",serif}
 table.hr td.du{color:#3a3f46}table.hr td.du small{display:block;font-size:6.6pt;color:#848688}
 .cf{margin-top:8px;border-radius:7px;padding:5px 10px;font-size:7.6pt;line-height:1.4}.cf.ok{background:#eef7f1;color:#1f6a3c}.cf.wa{background:#fdf6e3;color:#7d5600}.cf.er{background:#fcefed;color:#9b2c2c}.cf span{color:#55585c}.cf ul{margin:3px 0 0;padding-left:14px;color:#3a3f46}
 .lw{margin:8px 0 0;font-size:7.2pt;color:#55585c;line-height:1.45}.lw b{color:#1E2227}
-.ft{margin-top:6px;padding-top:5px;border-top:1px solid #e6e1d3;display:flex;justify-content:space-between;font-size:7.2pt;color:#6a6c6f}.ft b{color:#1E2227}
+.ft{margin-top:6px;padding-top:5px;border-top:1px solid #e6e1d3;display:flex;justify-content:space-between;font-size:7.2pt;color:#6a6c6f}.ft b{color:#1E2227}.ft{flex-wrap:wrap;gap:2px 14px}.ft .sl{color:#9a7a2c;font-family:Georgia,serif;font-size:7.6pt}
 </style></head><body>${p1}${p2}</body></html>`};
 /* modo documento: ?pdf=<estado> abre direto o PDF da escala (usado pelo servidor que envia a escala por e-mail) */
 const PDFQ=(()=>{try{const q=new URLSearchParams(location.search).get('pdf');if(!q)return null;const t=atob(q.replace(/-/g,'+').replace(/_/g,'/'));return JSON.parse(decodeURIComponent(escape(t)))}catch(e){return null}})();
