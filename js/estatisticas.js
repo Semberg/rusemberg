@@ -7,6 +7,9 @@
   // aparelhos do próprio escritório (marcados ao entrar no painel) não contam como visitantes
   try { if (localStorage.getItem('rf-sem-estatistica') === '1') return; } catch (e) {}
   var visita = Math.random().toString(36).slice(2) + Date.now().toString(36);
+  // navegação: liga as páginas abertas na mesma aba; some quando a aba é fechada (não é cookie)
+  var nav = '';
+  try { nav = sessionStorage.getItem('rf-nav') || ''; if (!nav) { nav = 'n' + Math.random().toString(36).slice(2) + Date.now().toString(36); sessionStorage.setItem('rf-nav', nav); } } catch (e) {}
   var w = window.innerWidth;
   var disp = w < 700 ? 'celular' : (w < 1100 ? 'tablet' : 'computador');
   var pagina = location.pathname.replace(/\/index\.html$/, '/') || '/';
@@ -27,7 +30,7 @@
       fetch('/api/evento', {
         method: 'POST', keepalive: true,
         headers: { 'Content-Type': 'text/plain' },
-        body: JSON.stringify(Object.assign({ p_tipo: tipo, p_pagina: pagina, p_detalhe: detalhe || null, p_origem: origem || null, p_dispositivo: disp, p_visita: visita }, tipo === 'visita' ? extra : {}, mais || {}))
+        body: JSON.stringify(Object.assign({ p_tipo: tipo, p_pagina: pagina, p_detalhe: detalhe || null, p_origem: origem || null, p_dispositivo: disp, p_visita: visita, p_navegacao: nav || null }, tipo === 'visita' ? extra : {}, mais || {}))
       }).catch(function () {});
     } catch (e) {}
   }
@@ -39,7 +42,7 @@
     var seg = Math.round((Date.now() - inicio) / 1000);
     if (seg < 2 || seg - saidaEnviada < 5) return;
     saidaEnviada = seg;
-    var corpo = JSON.stringify({ p_tipo: 'saida', p_pagina: pagina, p_visita: visita, p_dispositivo: disp, p_duracao: seg });
+    var corpo = JSON.stringify({ p_tipo: 'saida', p_pagina: pagina, p_visita: visita, p_navegacao: nav || null, p_dispositivo: disp, p_duracao: seg });
     try { if (navigator.sendBeacon) navigator.sendBeacon('/api/evento', new Blob([corpo], { type: 'text/plain' })); else enviar('saida', null, { p_duracao: seg }); } catch (e) {}
   }
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') saida(); });
@@ -81,7 +84,18 @@
     else if (href.indexOf('mailto:') === 0) enviar('email', onde);
   }, true);
   document.addEventListener('click', function (e) {
-    var b = e.target.closest && e.target.closest('#situacoes [data-area]');
+    var b = e.target.closest && e.target.closest('#situacoes [data-area], #situacoes .chip');
     if (b) enviar('situacao', b.textContent.trim().slice(0, 120));
   }, true);
+
+  // artigos: até onde o texto foi lido (metade e fim), uma vez por visita
+  var texto = /^\/artigos\/./.test(pagina) && document.querySelector('article, main');
+  if (texto) {
+    var lidos = {};
+    var medir = function () {
+      var r = texto.getBoundingClientRect(), vis = (window.innerHeight - r.top) / Math.max(1, r.height);
+      [[0.5, 'metade'], [0.92, 'fim']].forEach(function (m) { if (vis >= m[0] && !lidos[m[1]]) { lidos[m[1]] = 1; enviar('leitura', m[1]); } });
+    };
+    window.addEventListener('scroll', function () { clearTimeout(medir.t); medir.t = setTimeout(medir, 250); }, { passive: true });
+  }
 })();

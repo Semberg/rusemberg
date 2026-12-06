@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Painel de visitas | Rusemberg Fernandes</title>
+<title>Painel do site | Rusemberg Fernandes</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#1E2227">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -11,6 +11,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/favicon-180.png">
 <link rel="stylesheet" href="assets/vendor/painel/leaflet.css">
+<link rel="stylesheet" href="/css/painel-crm.css?v=20261206a">
 <style>
   :root { --gold: #DCB651; --gold-d: #B8923A; --ink: #1E2227; --muted: #6b6a66; --line: rgba(0,0,0,.09); --bg: #f6f3ec; --up: #2f7a45; --down: #b3402f; }
   * { box-sizing: border-box; }
@@ -119,9 +120,15 @@
 <body>
 <header>
   <img src="assets/icon-on-dark-transparent.png" alt="">
-  <div><h1>Painel de visitas do site</h1><span id="periodoTxt">rusemberg.adv.br</span></div>
+  <div><h1>Painel do site</h1><span id="periodoTxt">rusemberg.adv.br</span></div>
   <div class="acoes"><button type="button" id="contarAparelho" hidden title="Define se as visitas feitas neste aparelho entram nas estatísticas"></button><a href="/">Ver o site</a><button type="button" id="trocar" hidden>Trocar senha</button><button type="button" id="sair" hidden>Sair</button></div>
 </header>
+
+<nav class="abas" id="abas" hidden aria-label="Seções do painel">
+  <button type="button" data-aba="visitas" class="on">Visitas</button>
+  <button type="button" data-aba="cadastros">Cadastros <span id="nCad"></span></button>
+  <button type="button" data-aba="emails">E-mails em massa</button>
+</nav>
 
 <div class="filtros" id="filtros" hidden>
   <button data-p="hoje">Hoje</button>
@@ -209,6 +216,13 @@
       <div class="card"><h3>Operadoras e provedores</h3><div id="operadoras"></div></div>
       <div class="card"><h3>Páginas de entrada</h3><div id="paginas"></div></div>
       <div class="card larga"><h3>Últimas visitas do período</h3><div style="overflow-x:auto"><table><thead><tr><th>Quando</th><th>Origem</th><th>Local aproximado</th><th>Operadora</th><th>Aparelho</th><th>Sistema</th><th>Navegador</th><th>Tempo</th><th>Página</th></tr></thead><tbody id="ultimas"></tbody></table></div></div>
+      <div class="card larga"><h3>Leitura estratégica do período</h3><div class="insights" id="insights"><p>Calculando…</p></div></div>
+      <div class="card"><h3>Páginas mais vistas</h3><p class="subt">Todas as páginas abertas, com o tempo médio em cada uma.</p><div id="maisVistas"></div></div>
+      <div class="card"><h3>Áreas de atuação mais procuradas</h3><p class="subt">Visitas às páginas de cada área somadas às situações escolhidas em "Qual é a sua situação?".</p><div id="areasProc"></div></div>
+      <div class="card"><h3>Conversão por origem</h3><p class="subt">Quantas visitas cada canal trouxe e quantas viraram contato.</p><div id="convOrigem"></div></div>
+      <div class="card"><h3>Artigos: quem leu até onde</h3><div id="artigosLeit"></div></div>
+      <div class="card"><h3>Situações escolhidas pelos visitantes</h3><div id="situacoesTop"></div></div>
+      <div class="card"><h3>Navegação dentro do site</h3><p class="subt">Contada desde 6/12/2026, quando o site passou a ligar as páginas abertas na mesma aba.</p><div id="navegacao"></div></div>
       <div class="card larga"><h3>Visualizar ou baixar o banco de dados do período</h3>
         <div class="export">
           <div><p>Visitas</p><small>Uma linha por visita, com local, origem, aparelho, tempo e contatos.</small><button class="ver" data-v="visitas">Visualizar</button><button data-t="visitas" data-f="xlsx">Excel</button><button data-t="visitas" data-f="csv">CSV</button><button data-t="visitas" data-f="pdf">PDF</button><button data-t="visitas" data-f="json">JSON</button></div>
@@ -221,6 +235,8 @@
     </div>
     <p class="nota">Estatísticas anônimas: sem cookies e sem endereço IP. A localização é estimada pela rede a partir da conexão e aponta para a cidade ou a central da operadora, não para o endereço da pessoa; em redes móveis, pode indicar uma cidade vizinha ou a capital. Visitas de quem ativa "Não rastrear" no navegador não são contadas. Cadastros e mensagens contêm dados pessoais: guarde os arquivos baixados com cuidado e use-os conforme a Política de Privacidade.</p>
   </section>
+  <section id="cadastros" hidden></section>
+  <section id="emails" hidden></section>
   <div class="vis" id="vis" hidden role="dialog" aria-modal="true" aria-labelledby="visTit">
     <div class="vis-box">
       <div class="vis-top">
@@ -259,7 +275,7 @@
   function encerrar(msg) {
     try { sessionStorage.removeItem('rf-painel-s'); } catch (e) {}
     sessao = ''; ticket = ''; sessaoNova = '';
-    $('painel').hidden = true; $('filtros').hidden = true; $('sair').hidden = true; $('trocar').hidden = true; $('contarAparelho').hidden = true; $('vis').hidden = true; document.body.classList.remove('vendo');
+    $('painel').hidden = true; $('filtros').hidden = true; $('abas').hidden = true; $('cadastros').hidden = true; $('emails').hidden = true; document.dispatchEvent(new Event('painel:fim')); $('sair').hidden = true; $('trocar').hidden = true; $('contarAparelho').hidden = true; $('vis').hidden = true; document.body.classList.remove('vendo');
     $('senha').value = ''; $('codigo').value = ''; $('codigoCfg').value = ''; $('qr').innerHTML = ''; $('chave').textContent = ''; $('recCodigos').innerHTML = '';
     $('erro').textContent = msg || ''; mostrar('login');
   }
@@ -408,6 +424,9 @@
         if (!marcado) { marcado = true; try { if (localStorage.getItem('rf-sem-estatistica') === null) localStorage.setItem('rf-sem-estatistica', '1'); } catch (e) {} }
         pintarAparelho();
         render(d);
+        $('abas').hidden = false;
+        if (window.RFPainel && window.RFPainel.aba && window.RFPainel.aba !== 'visitas') { $('painel').hidden = true; $('filtros').hidden = true; }
+        document.dispatchEvent(new Event('painel:pronto'));
       })
       .finally(function () { document.body.classList.remove('carregando'); });
   }
@@ -699,9 +718,15 @@
     try { var ig = localStorage.getItem('rf-sem-estatistica') === '1'; localStorage.setItem('rf-sem-estatistica', ig ? '0' : '1'); } catch (e) {}
     pintarAparelho();
   });
+  // ponte para as seções de cadastros e e-mails (js/painel-crm.js)
+  window.RFPainel = Object.assign(window.RFPainel || {}, {
+    sessao: function () { return sessao; }, rpc: rpc, esc: esc, fmt: fmt, dur: dur, baixar: baixar, libXlsx: libXlsx, barras: barras,
+    periodo: function () { return periodo; }, dados: function () { return dados; }, abrirVis: abrirVis
+  });
   definir('30');
   if (sessao) carregar().catch(function () { sessao = ''; });
 })();
 </script>
+<script src="/js/painel-crm.js?v=20261206a"></script>
 </body>
 </html>
