@@ -21,7 +21,7 @@ export async function onRequestPost({ request, waitUntil }) {
     p_lon: cf.longitude ? Math.round(parseFloat(cf.longitude) * 100) / 100 : null,
     p_operadora: cf.asOrganization || null,
     p_navegador: d.p_navegador ?? null, p_sistema: d.p_sistema ?? null, p_idioma: d.p_idioma ?? null,
-    p_tela: d.p_tela ?? null, p_duracao: Number.isFinite(d.p_duracao) ? Math.round(d.p_duracao) : null,
+    p_tela: d.p_tela ?? null, p_navegacao: typeof d.p_navegacao === 'string' ? d.p_navegacao.slice(0, 40) : null, p_duracao: Number.isFinite(d.p_duracao) ? Math.round(d.p_duracao) : null,
   };
   waitUntil(fetch(RPC, {
     method: 'POST',
