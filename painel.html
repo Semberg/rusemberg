@@ -120,7 +120,7 @@
 <header>
   <img src="assets/icon-on-dark-transparent.png" alt="">
   <div><h1>Painel de visitas do site</h1><span id="periodoTxt">rusemberg.adv.br</span></div>
-  <div class="acoes"><button type="button" id="contarAparelho" hidden title="Define se as visitas feitas neste aparelho entram nas estatísticas"></button><a href="/">Ver o site</a><button type="button" id="sair" hidden>Sair</button></div>
+  <div class="acoes"><button type="button" id="contarAparelho" hidden title="Define se as visitas feitas neste aparelho entram nas estatísticas"></button><a href="/">Ver o site</a><button type="button" id="trocar" hidden>Trocar senha</button><button type="button" id="sair" hidden>Sair</button></div>
 </header>
 
 <div class="filtros" id="filtros" hidden>
@@ -137,7 +137,7 @@
   <form class="login" id="login">
     <h2>Acesso restrito</h2>
     <p>Informe a senha do painel para ver as estatísticas de visitas.</p>
-    <input type="password" id="senha" autocomplete="current-password" placeholder="Senha" required>
+    <input type="password" id="senha" autocomplete="current-password" inputmode="numeric" placeholder="Senha" required>
     <p class="erro" id="erro" role="alert"></p>
     <button type="submit">Entrar</button>
     <p style="margin:16px 0 0;text-align:center"><a href="/" style="color:#8a6d2f">Voltar ao site</a></p>
@@ -178,6 +178,18 @@
     <button type="button" id="recEntrar" disabled>Entrar no painel</button>
   </section>
 
+  <dialog id="dlgSenha" style="border:0;border-radius:10px;padding:26px;max-width:360px;width:calc(100% - 32px)">
+  <form id="formSenha" method="dialog" style="display:grid;gap:12px">
+    <h2 style="margin:0">Trocar senha</h2>
+    <p style="margin:0">A nova senha deve ter <strong>6 dígitos</strong>.</p>
+    <input type="password" id="sAtual" autocomplete="current-password" placeholder="Senha atual" required>
+    <input type="password" id="sNova" inputmode="numeric" autocomplete="new-password" maxlength="6" placeholder="Nova senha (6 dígitos)" required>
+    <input type="password" id="sNova2" inputmode="numeric" autocomplete="new-password" maxlength="6" placeholder="Repita a nova senha" required>
+    <p class="erro" id="erroSenha" role="alert" style="margin:0"></p>
+    <button type="submit" id="sSalvar">Salvar</button>
+    <button type="button" class="sec" id="sCancelar">Cancelar</button>
+  </form>
+</dialog>
   <section id="painel" hidden>
     <div class="kpis" id="kpis"></div>
     <div class="grade">
@@ -247,7 +259,7 @@
   function encerrar(msg) {
     try { sessionStorage.removeItem('rf-painel-s'); } catch (e) {}
     sessao = ''; ticket = ''; sessaoNova = '';
-    $('painel').hidden = true; $('filtros').hidden = true; $('sair').hidden = true; $('contarAparelho').hidden = true; $('vis').hidden = true; document.body.classList.remove('vendo');
+    $('painel').hidden = true; $('filtros').hidden = true; $('sair').hidden = true; $('trocar').hidden = true; $('contarAparelho').hidden = true; $('vis').hidden = true; document.body.classList.remove('vendo');
     $('senha').value = ''; $('codigo').value = ''; $('codigoCfg').value = ''; $('qr').innerHTML = ''; $('chave').textContent = ''; $('recCodigos').innerHTML = '';
     $('erro').textContent = msg || ''; mostrar('login');
   }
@@ -392,7 +404,7 @@
     return rpc('painel_resumo', { p_sessao: sessao, p_inicio: periodo.ini ? periodo.ini.toISOString() : null, p_fim: periodo.fim ? periodo.fim.toISOString() : null })
       .then(function (d) {
         try { sessionStorage.setItem('rf-painel-s', sessao); } catch (e) {}
-        mostrar(null); $('painel').hidden = false; $('filtros').hidden = false; $('sair').hidden = false;
+        mostrar(null); $('painel').hidden = false; $('filtros').hidden = false; $('sair').hidden = false; $('trocar').hidden = false;
         if (!marcado) { marcado = true; try { if (localStorage.getItem('rf-sem-estatistica') === null) localStorage.setItem('rf-sem-estatistica', '1'); } catch (e) {} }
         pintarAparelho();
         render(d);
@@ -574,6 +586,20 @@
       carregar().catch(function (e) { alert(e.message); });
     });
   });
+
+  // ---------- troca de senha ----------
+  $('trocar').addEventListener('click', function () { ['sAtual','sNova','sNova2'].forEach(function (i) { $(i).value = ''; }); $('erroSenha').textContent = ''; $('dlgSenha').showModal(); $('sAtual').focus(); });
+  $('sCancelar').addEventListener('click', function () { $('dlgSenha').close(); });
+  $('formSenha').addEventListener('submit', function (e) {
+    e.preventDefault(); var n = $('sNova').value;
+    if (!/^[0-9]{6}$/.test(n)) { $('erroSenha').textContent = 'A nova senha deve ter exatamente 6 dígitos.'; return; }
+    if (n !== $('sNova2').value) { $('erroSenha').textContent = 'As duas senhas novas não são iguais.'; return; }
+    $('sSalvar').disabled = true;
+    rpc('painel_trocar_senha', { p_sessao: sessao, p_atual: $('sAtual').value, p_nova: n })
+      .then(function () { $('dlgSenha').close(); $('trocar').textContent = 'Senha alterada'; setTimeout(function () { $('trocar').textContent = 'Trocar senha'; }, 4000); })
+      .catch(function (err) { var m = (err && err.message) || ''; $('erroSenha').textContent = /atual incorreta/.test(m) ? 'Senha atual incorreta.' : /tentativas/.test(m) ? 'Muitas tentativas. Aguarde alguns minutos.' : /6 dígitos/.test(m) ? 'A nova senha deve ter exatamente 6 dígitos.' : 'Não foi possível trocar a senha. Tente de novo.'; })
+      .then(function () { $('sSalvar').disabled = false; });
+  });
   // ---------- entrada em duas etapas ----------
   var libQr = function () { return window.qrcode ? Promise.resolve() : carregarScript('assets/vendor/painel/qrcode.js'); };
   function msgErro(err) {
@@ -610,9 +636,9 @@
     e.preventDefault(); var f = $('login'); $('erro').textContent = ''; ocupado(f, true);
     rpc('painel_entrar', { p_senha: $('senha').value })
       .then(function (d) {
-        $('senha').value = ''; ticket = d.ticket;
-        if (d.etapa === 'configurar') return iniciarConfig();
-        $('codigo').value = ''; $('erroCodigo').textContent = ''; definirModoCodigo(false); mostrar('codigoForm'); $('codigo').focus();
+        $('senha').value = '';
+        if (d.sessao) return irParaPainel(d.sessao);
+        $('erro').textContent = 'Não foi possível concluir. Tente de novo.';
       })
       .catch(function (err) { $('erro').textContent = msgErro(err); })
       .then(function () { ocupado(f, false); });
