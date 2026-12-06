@@ -143,3 +143,6 @@ p{margin:0 0 1em}
 .check li::before{content:"";position:absolute;left:0;top:14px;width:18px;height:18px;border:1px solid var(--gold-d)}
 @media(max-width:860px){.lados,.ferr,.docs .wrap{grid-template-columns:1fr}}
 @media(max-width:600px){.check{columns:1}}
+/* todos os textos justificados */
+main p,main li,.rodape p,.lead{text-align:justify;hyphens:auto;-webkit-hyphens:auto}
+main [style*="text-align:center"] p,.eb-item p,.eb-aviso,.zap-fixo{text-align:center}
