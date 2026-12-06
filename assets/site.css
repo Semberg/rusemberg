@@ -162,7 +162,7 @@ main [style*="text-align:center"] p,.eb-item p,.eb-aviso,.zap-fixo{text-align:ce
 .faixa-slogan p{font-family:var(--serif);font-size:clamp(28px,3.6vw,46px);line-height:1.18;color:var(--g,#1E2227);margin:0 auto 30px;text-align:center!important;max-width:24ch}
 .faixa-slogan p em{color:var(--gold-d,#B8923A);font-style:italic}
 .slogan-rod,.slogan-hero,.assinatura p,.faixa-slogan p,.hero h1{hyphens:manual!important;-webkit-hyphens:manual!important;text-wrap:balance}
-/* rodapé: linha final mais legível */
-.rodape .base{color:#d2d5da;font-size:15px}
-.rodape .base a{color:#fff;font-weight:600;text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:2px;text-underline-offset:4px;padding:2px 0}
-.rodape .base a:hover,.rodape .base a:focus-visible{color:var(--gold);text-decoration-color:#fff}
+/* rodapé: links legais discretos */
+.rodape .base a{color:#4a4f57;font-size:12px;font-weight:400;text-decoration:none}
+.rodape .base a:hover,.rodape .base a:focus-visible{color:#8a8f96}
+.rodape .base span:has(> a){color:#3a3e45;font-size:12px}
