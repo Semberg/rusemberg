@@ -33,7 +33,7 @@
   <nav class="nav" id="nav" aria-label="Principal">
    <a href="#situacao">Qual é o meu caso?</a>
    <div class="drop" id="drop"><button type="button" aria-expanded="false" aria-controls="subAreas">Áreas <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 4.5l4 4 4-4"/></svg></button><div class="sub" id="subAreas"><span class="grp">Áreas principais</span><a href="/trabalhista">Direito do Trabalho</a><a href="/penal">Penal e Execução Penal</a><a href="/previdenciario">Previdenciário</a><span class="grp">Outras áreas</span><a href="/civil">Direito Civil</a><a href="/empresarial">Direito Empresarial</a><a href="/imobiliario">Direito Imobiliário</a><a href="/execucao-civil">Execução Civil</a><a href="/familia">Família e Sucessões</a><a href="/consumidor">Direito do Consumidor</a></div></div>
-   <a href="/escala-5x2">Escala 5x2</a><a href="/sobre">Sobre</a><a href="/artigos">Artigos</a><a href="#ebooks">E-books</a><a href="#contato">Contato</a>
+   <a href="/escala-5x2">Escala 5x2</a><a href="/sobre">Sobre</a><a href="/artigos">Artigos</a><a href="/ebooks">E-books</a><a href="#contato">Contato</a>
   </nav>
   <a class="btn btn-gold" href="https://wa.me/5583996069271?text=Ol%C3%A1%2C%20gostaria%20de%20agendar%20uma%20consulta.">Agendar consulta</a>
   <button class="menu-btn" id="menuBtn" aria-label="Abrir menu" aria-expanded="false" aria-controls="nav"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 5h16M2 10h16M2 15h16"/></svg></button>
@@ -76,7 +76,7 @@
    <div class="fatos">
     <div><b>20+ anos</b>em direção e gerência de empresas antes da advocacia</div>
     <div><b>Pós-graduado</b>em Direito e em gestão de pessoas</div>
-    <div><b>Todo o Brasil</b>atendimento online, com escritório em Campina Grande</div>
+    <div><b>Todo o Brasil</b>atendimento online, com escritório em Campina Grande/PB</div>
    </div>
   </div>
   <div class="foto"><div class="frame"><img src="/assets/img/rusemberg-escritorio-real.webp" fetchpriority="high" alt="Rusemberg Tavares Fernandes, advogado, em pé em seu escritório, ao lado da cadeira, diante da estante iluminada com livros jurídicos" width="1122" height="1402"></div></div>
@@ -350,12 +350,13 @@ form.f{background:var(--g2);padding:clamp(24px,3vw,40px);border:1px solid rgba(2
   <form class="f reveal" id="form" novalidate>
    <div class="duas">
     <label>Nome *<input name="nome" required autocomplete="name"></label>
-    <label>WhatsApp<input name="tel" type="tel" autocomplete="tel" inputmode="tel"></label>
+    <label>WhatsApp<input name="tel" type="tel" autocomplete="tel" inputmode="tel" maxlength="20"></label>
    </div>
+   <label>E-mail<input name="email" type="email" autocomplete="email" inputmode="email" maxlength="254"></label>
    <label>Assunto<select name="assunto"><option value="">Selecione, se quiser</option><option>Direito do Trabalho</option><option>Penal e Execução Penal</option><option>Previdenciário</option><option>Direito Civil</option><option>Direito Empresarial</option><option>Direito Imobiliário</option><option>Execução Civil</option><option>Família e Sucessões</option><option>Consumidor</option><option>Outro assunto</option></select></label>
    <label>Mensagem *<textarea name="msg" required></textarea></label>
-   <label class="aceite"><input type="checkbox" name="ok" required><span>Autorizo o uso dos meus dados apenas para que o escritório responda a esta mensagem, conforme a <a href="https://www.rusemberg.adv.br/politica-de-privacidade">Política de Privacidade</a>. O envio não cria, por si só, contratação do advogado.</span></label>
-   <button class="btn btn-gold" type="submit" style="width:100%;margin-top:6px">Preparar mensagem no WhatsApp</button>
+   <label class="aceite"><input type="checkbox" name="ok" required><span id="consTxt">Autorizo o uso dos meus dados apenas para que o escritório responda a esta mensagem, conforme a <a href="/politica-de-privacidade">Política de Privacidade</a>. O envio não cria, por si só, contratação do advogado.</span></label>
+   <button class="btn btn-gold" type="submit" style="width:100%;margin-top:6px">Enviar e abrir o WhatsApp</button>
    <div id="formOk" aria-live="polite"></div>
   </form>
  </div>
@@ -366,13 +367,13 @@ form.f{background:var(--g2);padding:clamp(24px,3vw,40px);border:1px solid rgba(2
  <div class="wrap">
   <div class="cols">
    <div><img class="badge" src="/assets/badge-on-dark-transparent.png" alt="Selo Rusemberg Fernandes Advogado" loading="lazy"><p>Advocacia para pessoas e empresas, com escritório em Campina Grande/PB e atendimento online.</p></div>
-   <div><h4>Navegação</h4><a href="#situacao">Qual é o meu caso?</a><a href="/sobre">Sobre</a><a href="/escala-5x2">Escala 5x2</a><a href="/artigos">Artigos</a><a href="/noticias">Notícias</a><a href="#ebooks">E-books</a><a href="#contato">Contato</a></div>
+   <div><h4>Navegação</h4><a href="#situacao">Qual é o meu caso?</a><a href="/sobre">Sobre</a><a href="/escala-5x2">Escala 5x2</a><a href="/artigos">Artigos</a><a href="/noticias">Notícias</a><a href="/ebooks">E-books</a><a href="#contato">Contato</a></div>
    <div><h4>Áreas</h4><a href="/trabalhista">Direito do Trabalho</a><a href="/penal">Penal e Execução Penal</a><a href="/previdenciario">Previdenciário</a><a href="/civil">Direito Civil</a><a href="/empresarial">Direito Empresarial</a><a href="/imobiliario">Direito Imobiliário</a><a href="/execucao-civil">Execução Civil</a><a href="/familia">Família e Sucessões</a><a href="/consumidor">Direito do Consumidor</a></div>
    <div><h4>Escritório</h4><p>Av. Jornalista Assis Chateaubriand, 1346, Liberdade, Campina Grande/PB<br>(83) 9 9606-9271<br>Segunda a sexta, 9h às 18h</p></div>
   </div>
   <div class="base">
    <span>Rusemberg Tavares Fernandes · Advogado · OAB/PB nº 30.070</span>
-   <span><a href="https://www.rusemberg.adv.br/politica-de-privacidade">Privacidade</a> · <a href="https://www.rusemberg.adv.br/termos-de-uso">Termos de uso</a> · <a href="https://www.rusemberg.adv.br/painel">Acesso restrito</a></span>
+   <span><a href="/politica-de-privacidade">Privacidade</a> · <a href="/termos-de-uso">Termos de uso</a> · <a href="https://www.rusemberg.adv.br/painel">Acesso restrito</a></span>
    <span style="flex-basis:100%">Conteúdo de caráter informativo, que não substitui a consulta a um advogado sobre o seu caso. Este site não usa cookies de rastreamento; a contagem de visitas é anônima.</span>
   </div>
  </div>
@@ -494,9 +495,26 @@ document.getElementById('trilho').innerHTML=LIV.map(([s,t])=>`<a class="livro" h
 
 document.getElementById('form').addEventListener('submit',e=>{
  e.preventDefault();const f=e.target,out=document.getElementById('formOk');
- if(!f.nome.value.trim()||!f.msg.value.trim()||!f.ok.checked){out.innerHTML='<div class="ok">Preencha nome e mensagem e marque a autorização de uso dos dados.</div>';return}
- const txt=`Olá, meu nome é ${f.nome.value.trim()}.`+(f.assunto.value?` Assunto: ${f.assunto.value}.`:'')+`\n${f.msg.value.trim()}`;
- out.innerHTML=`<div class="ok">Mensagem pronta. <a href="${WA+encodeURIComponent(txt)}">Toque aqui para abrir o WhatsApp</a> e enviar.</div>`;
+ const nome=f.nome.value.trim(),tel=f.tel.value.trim(),email=f.email.value.trim(),ass=f.assunto.value,msg=f.msg.value.trim();
+ let falha='';
+ if(nome.length<2)falha='Informe o seu nome.';
+ else if(email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))falha='O e-mail informado não parece válido.';
+ else if(!email&&tel.replace(/\D/g,'').length<8)falha='Informe um WhatsApp ou um e-mail para o retorno.';
+ else if(msg.length<5)falha='Escreva a sua mensagem.';
+ else if(!f.ok.checked)falha='Para enviar, marque a autorização de uso dos dados.';
+ if(falha){out.innerHTML='<div class="ok">'+falha+'</div>';return}
+ const linhas=['Olá, vim pelo site e gostaria de atendimento.','',`*Nome:* ${nome}`];
+ if(tel)linhas.push(`*WhatsApp:* ${tel}`);if(email)linhas.push(`*E-mail:* ${email}`);if(ass)linhas.push(`*Assunto:* ${ass}`);
+ linhas.push('',msg);const url=WA+encodeURIComponent(linhas.join('\n'));
+ // registra a mensagem no escritório (o escritório recebe uma cópia por e-mail)
+ try{fetch('https://nbhgumvxbjaosdupxzph.supabase.co/rest/v1/rpc/registrar_mensagem_contato',{method:'POST',keepalive:true,
+  headers:{apikey:'sb_publishable_T2tLyvBffPszI9rSGF-FfA_kPJTzpGn',Authorization:'Bearer sb_publishable_T2tLyvBffPszI9rSGF-FfA_kPJTzpGn','Content-Type':'application/json'},
+  body:JSON.stringify({p_nome:nome,p_mensagem:msg,p_consentimento:true,p_consentimento_texto:document.getElementById('consTxt').textContent.trim(),
+   p_telefone:tel||null,p_email:email||null,p_assunto:ass||null,p_pagina:location.href.slice(0,300),p_user_agent:navigator.userAgent.slice(0,300)})}).catch(()=>{})}catch(_){}
+ if(window.rfEvento)window.rfEvento('formulario_contato',ass||'');
+ const jan=window.open(url,'_blank');if(jan){try{jan.opener=null}catch(_){}}
+ out.innerHTML=`<div class="ok">Mensagem registrada no escritório. Se o WhatsApp não abriu, <a href="${url}" target="_blank" rel="noopener">toque aqui para abrir</a> e enviar.</div>`;
+ f.reset();
 });
 
 const mb=document.getElementById('menuBtn'),nav=document.getElementById('nav'),dr=document.getElementById('drop'),db=dr.querySelector('button');

@@ -18,11 +18,13 @@ const estante = document.getElementById('ebEstante');
 const filtros = document.getElementById('ebFiltros');
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+// abas por área, iguais às do site
+const ABA = (g) => ({ Trabalhista: 'Trabalho', Penal: 'Penal e Execução Penal', 'Previdenciário': 'Previdenciário' })[g] || 'Outras áreas';
 function livroHTML(e, i) {
   // a espessura acompanha o número de páginas, sempre com aparência de livro encorpado
   const esp = Math.round(26 + Math.min(e.paginas, 14) * 1.6);
   return `
-  <article class="eb-item" data-grupo="${esc(e.grupo)}" style="--i:${i}">
+  <article class="eb-item" data-grupo="${esc(ABA(e.grupo))}" style="--i:${i}">
     <button type="button" class="eb-livro" data-id="${esc(e.id)}" style="--cor:${e.cor};--esp:${esp}px" aria-label="Baixar o e-book ${esc(e.nome)}">
       <span class="eb-3d">
         <span class="eb-capa"><img src="${esc(e.capa)}" alt="" loading="lazy" width="420" height="594"></span>
@@ -40,8 +42,8 @@ function livroHTML(e, i) {
 }
 estante.innerHTML = EBOOKS.map(livroHTML).join('');
 
-const grupos = ['Todos', ...new Set(EBOOKS.map((e) => e.grupo))];
-filtros.innerHTML = grupos.map((g, i) => `<button type="button" class="${i ? '' : 'is-on'}" data-grupo="${esc(g)}">${esc(g)}${i ? ` <small>${EBOOKS.filter((e) => e.grupo === g).length}</small>` : ''}</button>`).join('');
+const grupos = ['Todos', 'Trabalho', 'Penal e Execução Penal', 'Previdenciário', 'Outras áreas'];
+filtros.innerHTML = grupos.map((g, i) => `<button type="button" class="${i ? '' : 'is-on'}" data-grupo="${esc(g)}">${esc(g)}${i ? ` <small>${EBOOKS.filter((e) => ABA(e.grupo) === g).length}</small>` : ` <small>${EBOOKS.length}</small>`}</button>`).join('');
 filtros.addEventListener('click', (ev) => {
   const b = ev.target.closest('button'); if (!b) return;
   filtros.querySelectorAll('button').forEach((x) => x.classList.toggle('is-on', x === b));
