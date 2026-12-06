@@ -288,7 +288,7 @@
       '<b>Perfil:</b> ' + esc(nomePerfil(c.perfil)) + '<br><b>Primeiro contato:</b> ' + dataHora(c.primeira) + '<br><b>Último contato:</b> ' + dataHora(c.ultima) +
       (c.pagina_origem ? '<br><b>Chegou pela página:</b> ' + esc(String(c.pagina_origem).replace(/^https?:\/\/[^/]+/, '') || '/') : '') + '<br><b>E-mails do escritório recebidos:</b> ' + (c.emails_recebidos || 0) + '</div>' +
       '<div class="acoesg">' + (fone ? '<a class="btn2 ouro" target="_blank" rel="noopener" href="https://wa.me/' + fone + '?text=' + encodeURIComponent('Olá' + (primeiro ? ', ' + primeiro : '') + '! Aqui é o Rusemberg Fernandes, advogado. ') + '">Abrir WhatsApp</a>' : '') +
-      (c.email ? '<a class="btn2" href="mailto:' + esc(c.email) + '">Escrever e-mail individual</a>' : '') +
+      (c.email ? '<button type="button" class="btn2" id="gIndividual" title="Mensagem de atendimento só para esta pessoa, pelo painel, com anexo se precisar. Vale também para quem não recebe e-mails em massa.">Escrever e-mail individual</button>' : '') +
       (c.marketing ? '<button type="button" class="btn2" id="gCampanha">Incluir em e-mail em massa</button>' : '') + '</div>' +
       '<div class="dupla"><label class="campo">Status<select id="gStatus">' + STATUS.map(function (s) { return '<option' + (s === c.status ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></label>' +
       '<label class="campo">Etiquetas (separe por vírgula)<input id="gEtiq" value="' + esc(c.etiquetas.join(', ')) + '" placeholder="ex.: escala 5x2, retornar em janeiro"></label></div>' +
@@ -301,6 +301,7 @@
     $('gFechar').onclick = fecharGaveta;
     $('gSalvar').onclick = salvarCadastro;
     if ($('gCampanha')) $('gCampanha').onclick = function () { fecharGaveta(); irParaEmails([c.chave]); };
+    if ($('gIndividual')) $('gIndividual').onclick = function () { fecharGaveta(); irParaEmails([], c); };
     $('gExcluir').onclick = function () { excluirCadastro(c); };
     P.rpc('painel_cadastro_detalhe', { p_sessao: P.sessao(), p_chave: c.chave }).then(function (d) {
       var ROT = { ebook: 'Baixou o e-book', simulador: 'Usou o simulador da escala 5x2', mensagem: 'Mandou mensagem pelo formulário', email: 'Recebeu o e-mail', descadastro: 'Pediu descadastro' };
@@ -331,7 +332,7 @@
   }
 
   // ================= E-MAILS EM MASSA =================
-  var EM = { anexo: null, testado: '', chaves: [], estim: null, tEst: null };
+  var EM = { anexo: null, testado: '', chaves: [], estim: null, tEst: null, individual: null };
   var MODELOS = {
     branco: { assunto: '', previa: '', corpo: '<p>Olá, {primeiro_nome}.</p><p></p>', botao: ['', ''] },
     artigo: { assunto: 'Novo artigo: [título do artigo]', previa: 'Explico em linguagem simples o que muda e o que fazer.',
@@ -466,6 +467,14 @@
   }
   function estimar() {
     $('eConta').textContent = '…';
+    if (EM.individual) {
+      var pi = EM.individual;
+      $('eSelInfo').innerHTML = '<p class="subt" style="margin:0 0 10px"><b>Mensagem individual (atendimento)</b> para ' + esc(pi.nome || pi.email) + '. Vai mesmo que a pessoa não receba e-mails em massa e sai sem o link de descadastro. <a href="#" id="eSelLimpar">Voltar ao envio em massa</a></p>';
+      $('eFiltros').hidden = true;
+      $('eSelLimpar').onclick = function (e) { e.preventDefault(); EM.individual = null; estimar(); };
+      EM.estim = { total: 1, nomes: [{ nome: pi.nome, email: pi.email }] }; $('eConta').textContent = '1';
+      $('eLista').innerHTML = esc(pi.nome || '(sem nome)') + ' · ' + esc(pi.email); checar(); return;
+    }
     $('eSelInfo').innerHTML = EM.chaves.length ? '<p class="subt" style="margin:0 0 10px">Enviando só para as pessoas selecionadas na aba Cadastros. <a href="#" id="eSelLimpar">Usar filtros</a></p>' : '';
     $('eFiltros').hidden = !!EM.chaves.length;
     if ($('eSelLimpar')) $('eSelLimpar').onclick = function (e) { e.preventDefault(); EM.chaves = []; estimar(); };
@@ -487,6 +496,7 @@
     resultado(acao === 'teste' ? 'Enviando o teste…' : 'Enviando para ' + n + ' pessoa(s). Isso leva cerca de ' + Math.max(5, Math.ceil(n * 0.8)) + ' segundos; não feche o painel.', false);
     var corpo = Object.assign({ acao: acao, segmento: segmento(), nome_teste: 'Rusemberg' }, d);
     if (acao === 'enviar') corpo.confirmacao = n;
+    if (acao === 'enviar' && EM.individual) { corpo.acao = 'individual'; corpo.chave = EM.individual.chave; corpo.confirmacao = 1; }
     chamar(corpo).then(function (r) {
       if (acao === 'teste') { EM.testado = sig; resultado('Teste enviado para rusemberg@rusemberg.adv.br. Confira o e-mail no celular e no computador antes do envio final.', false); }
       else resultado('Envio concluído: ' + r.enviados + ' entregue(s) ao serviço de e-mail' + (r.falhas ? ', ' + r.falhas + ' falha(s). Último erro: ' + r.erro : '.') + ' Os detalhes ficam no histórico abaixo.', !!r.falhas && !r.enviados);
@@ -538,7 +548,7 @@
     $('ePerfis').innerHTML = Object.keys(perf).map(function (p) { return '<label><input type="checkbox" value="' + esc(p) + '"' + (mp[p] ? ' checked' : '') + '>' + esc(p === 'sem perfil' ? 'Sem perfil' : nomePerfil(p)) + '</label>'; }).join('') || '<span class="subt">—</span>';
     $('eMateriais').innerHTML = Object.keys(mat).map(function (m) { return '<label><input type="checkbox" value="' + esc(m) + '"' + (mm[m] ? ' checked' : '') + '>' + esc(m) + '</label>'; }).join('') || '<span class="subt">—</span>';
   }
-  function irParaEmails(chaves) { EM.chaves = chaves || []; trocarAba('emails'); }
+  function irParaEmails(chaves, individual) { EM.chaves = chaves || []; EM.individual = individual || null; trocarAba('emails'); }
 
   // ================= ABAS =================
   var montado = { cadastros: false, emails: false };
@@ -562,7 +572,7 @@
     if (!CAD.linhas.length) carregarCadastros().catch(function () {});
   });
   document.addEventListener('painel:fim', function () {
-    CAD.linhas = []; CAD.sel = {}; EM.chaves = []; P.aba = 'visitas';
+    CAD.linhas = []; CAD.sel = {}; EM.chaves = []; EM.individual = null; P.aba = 'visitas';
     document.querySelectorAll('#abas button').forEach(function (b) { b.classList.toggle('on', b.dataset.aba === 'visitas'); });
     if ($('gaveta')) $('gaveta').hidden = true; $('nCad').textContent = ''; $('periodoTxt').style.visibility = '';
   });

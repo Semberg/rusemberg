@@ -4,11 +4,19 @@
 const RPC = 'https://nbhgumvxbjaosdupxzph.supabase.co/rest/v1/rpc/registrar_evento_site';
 const CHAVE = 'sb_publishable_T2tLyvBffPszI9rSGF-FfA_kPJTzpGn'; // chave pública: só permite registrar eventos
 
+// Acessos vindos de servidores em nuvem são robôs e verificadores, não pessoas:
+// não contam como visita (mesma lista do painel do AeroLerta, 06/12/2026).
+const ORG_ROBO = [/amazon/, /\baws\b/, /google (cloud|llc|fiber)|google-cloud|googleusercontent/, /microsoft|azure/, /digitalocean/, /\bovh/, /hetzner/,
+  /linode/, /akamai/, /oracle/, /alibaba|aliyun/, /tencent/, /cloudflare/, /meta platforms|facebook|\bfb\b/, /vultr|choopa/, /contabo/, /scaleway/, /leaseweb/];
+const ASN_ROBO = new Set([16509, 14618, 8987, 15169, 396982, 19527, 8075, 8068, 8069, 14061, 16276, 24940, 63949, 20940, 16625, 31898, 45102, 37963, 132203, 45090, 13335, 32934, 20473]);
+const ehRobo = (cf) => ASN_ROBO.has(Number(cf.asn)) || ORG_ROBO.some((re) => re.test(String(cf.asOrganization || '').toLowerCase()));
+
 export async function onRequestPost({ request, waitUntil }) {
   let d;
   try { d = JSON.parse(await request.text()); } catch { return new Response(null, { status: 400 }); }
   if (!d || typeof d.p_tipo !== 'string') return new Response(null, { status: 400 });
   const cf = request.cf || {};
+  if (ehRobo(cf)) return new Response(null, { status: 204 });
   const pais = cf.country || null;
   const corpo = {
     p_tipo: d.p_tipo, p_pagina: d.p_pagina ?? null, p_detalhe: d.p_detalhe ?? null, p_origem: d.p_origem ?? null,
