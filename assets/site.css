@@ -146,3 +146,19 @@ p{margin:0 0 1em}
 /* todos os textos justificados */
 main p,main li,.rodape p,.lead{text-align:justify;hyphens:auto;-webkit-hyphens:auto}
 main [style*="text-align:center"] p,.eb-item p,.eb-aviso,.zap-fixo{text-align:center}
+
+/* slogan */
+.slogan-rod{font-family:var(--serif);font-size:19px;line-height:1.35;color:#e9e4d6;margin:0 0 12px;text-align:left!important}
+.slogan-rod em{color:var(--gold);font-style:italic}
+.slogan-hero{font-family:var(--serif);font-size:clamp(20px,2.2vw,26px);line-height:1.3;color:#f1ece0;margin:-6px 0 18px;position:relative;z-index:1;text-align:left!important}
+.slogan-hero em{color:var(--gold-l,var(--gold));font-style:italic}
+.assinatura{margin:26px 0 22px;padding:18px 0 18px 22px;border-left:2px solid var(--gold)}
+.assinatura p{font-family:var(--serif);font-size:clamp(21px,2.2vw,26px);line-height:1.3;margin:0 0 8px;text-align:left!important;color:var(--g,#1E2227)}
+.assinatura em{color:var(--gold-d,#B8923A);font-style:italic}
+.assinatura cite{font-style:normal;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#848688}
+.faixa-slogan{background:#F5F2EA;padding:clamp(48px,7vw,88px) max(5vw,20px);text-align:center;border-top:1px solid rgba(0,0,0,.06)}
+.faixa-slogan .wrap{max-width:900px;margin:0 auto}
+.faixa-slogan .fs-linha{display:block;width:56px;height:2px;background:var(--gold);margin:0 auto 26px}
+.faixa-slogan p{font-family:var(--serif);font-size:clamp(28px,3.6vw,46px);line-height:1.18;color:var(--g,#1E2227);margin:0 auto 30px;text-align:center!important;max-width:24ch}
+.faixa-slogan p em{color:var(--gold-d,#B8923A);font-style:italic}
+.slogan-rod,.slogan-hero,.assinatura p,.faixa-slogan p,.hero h1{hyphens:manual!important;-webkit-hyphens:manual!important;text-wrap:balance}
