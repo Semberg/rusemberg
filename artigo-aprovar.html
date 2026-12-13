@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aprovar artigo do site | Rusemberg Fernandes</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1E2227">
+<link rel="icon" href="/assets/favicon-32.png">
+<link rel="stylesheet" href="/assets/site.css?v=20261206u">
+<!-- Aprovação expressa dos artigos do site (13/12/2026). Vem do link do e-mail.
+     Abrir a página nunca aprova nem reprova: só o clique no botão. Silêncio não publica. -->
+<style>
+body{background:var(--paper,#f6f1e7);margin:0}
+.caixa{max-width:560px;margin:clamp(32px,8vw,90px) auto;padding:28px;background:#fff;border:1px solid #e5e0d6;border-radius:12px;font-family:var(--sans,Arial,sans-serif);color:#16181b}
+.caixa h1{font-family:var(--serif,Georgia,serif);font-size:30px;margin:0 0 6px}
+.quando{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#8a6d2f;margin:0 0 14px}
+.caixa img{display:block;width:220px;max-width:100%;border-radius:8px;margin:0 0 14px}
+.legenda{white-space:pre-line;font-size:15px;line-height:1.5;margin:0 0 20px;max-height:260px;overflow:auto}
+.botao{display:inline-block;padding:12px 18px;border-radius:8px;border:1px solid #b3261e;background:#b3261e;color:#fff;font-size:15px;cursor:pointer}
+.botao:disabled{opacity:.6;cursor:default}
+.msg{font-size:15px;line-height:1.5}
+.botao.verde{background:#2e7d4f;border-color:#2e7d4f}
+.botao.claro{background:#fff;color:#b3261e;margin-left:8px}
+.rotulo{display:block;font-size:15px;font-weight:600;margin:0 0 6px}
+.dica{font-size:13px;color:#666;margin:0 0 8px}
+textarea{width:100%;box-sizing:border-box;min-height:130px;padding:10px;border:1px solid #cfc7b8;border-radius:8px;font:inherit;font-size:15px;margin:0 0 12px}
+</style>
+</head>
+<body>
+<main class="caixa" id="caixa"><p class="msg">Carregando…</p></main>
+<script>
+(function () {
+  var API = 'https://nbhgumvxbjaosdupxzph.supabase.co/functions/v1/artigo-aprovar';
+  var q = new URLSearchParams(location.search);
+  var id = q.get('id') || '', s = q.get('s') || '';
+  var caixa = document.getElementById('caixa');
+  function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  function msg(t) { caixa.textContent = ''; caixa.appendChild(el('h1', null, 'Artigo do site')); caixa.appendChild(el('p', 'msg', t)); }
+  if (!id || !s) { msg('Link incompleto. Use o botão do e-mail.'); return; }
+  fetch(API + '?id=' + encodeURIComponent(id) + '&s=' + encodeURIComponent(s)).then(function (r) { return r.json(); }).then(function (a) {
+    if (a.erro) { msg('Este link não é válido.'); return; }
+    caixa.textContent = '';
+    caixa.appendChild(el('p', 'quando', 'Artigo para o site'));
+    caixa.appendChild(el('h1', null, a.titulo));
+    if (a.resumo) caixa.appendChild(el('p', 'legenda', a.resumo));
+    var ver = el('a', 'botao claro', 'Ler o artigo completo (prévia)'); ver.href = a.url_previa; ver.target = '_blank'; ver.rel = 'noopener'; ver.style.marginLeft = '0'; ver.style.textDecoration = 'none';
+    caixa.appendChild(ver);
+    if (a.status !== 'aguardando') {
+      var t = { aprovado: 'Você já aprovou este artigo. Ele será publicado no site.', publicado: 'Este artigo já está publicado no site.', reprovado: 'Você reprovou este artigo. Uma nova versão chegará por e-mail para aprovação.', descartado: 'Este artigo foi descartado.' }[a.status] || 'Este artigo já foi decidido.';
+      caixa.appendChild(el('p', 'msg', t)); return;
+    }
+    var sep = el('p', 'dica', 'O artigo só é publicado se você aprovar.'); sep.style.marginTop = '22px';
+    var aprovar = el('button', 'botao verde', 'Aprovar e publicar'); aprovar.type = 'button';
+    var rot = el('label', 'rotulo', 'Não gostou? Diga o que quer mudar:'); rot.setAttribute('for', 'motivo'); rot.style.marginTop = '22px';
+    var tx = el('textarea'); tx.id = 'motivo'; tx.maxLength = 2000;
+    var reprovar = el('button', 'botao', 'Reprovar e pedir nova versão'); reprovar.type = 'button';
+    var out = el('p', 'msg');
+    function enviar(acao) {
+      var motivo = tx.value.trim();
+      if (acao === 'reprovar' && motivo.length < 3) { out.textContent = 'Escreva o que quer mudar no artigo.'; tx.focus(); return; }
+      aprovar.disabled = reprovar.disabled = true; out.textContent = 'Enviando…';
+      fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: id, s: s, acao: acao, motivo: motivo }) })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          [sep, aprovar, rot, tx, reprovar].forEach(function (x) { x.remove(); });
+          if (d.resultado === 'aprovado') out.textContent = 'Aprovado. O artigo será publicado no site e você recebe a confirmação.';
+          else if (d.resultado === 'reprovado') out.textContent = 'Recebido. Uma nova versão, com o que você pediu, chegará por e-mail para aprovação.';
+          else out.textContent = 'Este artigo já tinha sido decidido.';
+        })
+        .catch(function () { aprovar.disabled = reprovar.disabled = false; out.textContent = 'Sem conexão. Tente de novo.'; });
+    }
+    aprovar.onclick = function () { enviar('aprovar'); };
+    reprovar.onclick = function () { enviar('reprovar'); };
+    [sep, aprovar, rot, tx, reprovar, out].forEach(function (x) { caixa.appendChild(x); });
+  }).catch(function () { msg('Sem conexão. Tente de novo em instantes.'); });
+})();
+</script>
+</body>
+</html>

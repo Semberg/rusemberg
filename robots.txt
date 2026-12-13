@@ -1,6 +1,7 @@
 User-agent: *
 Disallow: /painel
 Disallow: /instagram-cancelar
+Disallow: /artigo-aprovar
 Allow: /
 
 Sitemap: https://www.rusemberg.adv.br/sitemap.xml
