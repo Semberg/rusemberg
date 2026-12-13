@@ -1,28 +1,112 @@
 // Gerado a partir da pasta "13. E-books" do Drive (versões 2026)
 export const EBOOKS = [
  {
-  "id": "escala-5x2",
-  "nome": "Escala 5x2",
-  "titulo": "Escala 5x2: o guia prático da nova jornada",
-  "grupo": "Trabalhista",
-  "cor": "#1f4f46",
-  "paginas": 12,
-  "arquivo": "assets/ebooks/escala-5x2.pdf",
-  "capa": "assets/ebooks/capas/escala-5x2.webp",
-  "mb": 0.8,
-  "descricao": "O guia prático do fim da escala 6x1 para empresas e trabalhadores."
+  "id": "dinheiro-do-falecido",
+  "nome": "Dinheiro do falecido",
+  "titulo": "Dinheiro do falecido: banco, FGTS, previdência e precatórios",
+  "grupo": "Família e sucessões",
+  "cor": "#5a3a2e",
+  "paginas": 7,
+  "arquivo": "assets/ebooks/dinheiro-do-falecido.pdf",
+  "capa": "assets/ebooks/capas/dinheiro-do-falecido.webp",
+  "mb": 0.4,
+  "descricao": "Como os herdeiros recebem cada tipo de valor, e quando não é preciso inventário."
  },
  {
-  "id": "escala-5x2-em-2-minutos",
-  "nome": "Guia rápido: Escala 5x2 em 2 minutos",
-  "titulo": "Escala 5x2 em 2 minutos",
-  "grupo": "Trabalhista",
-  "cor": "#1f4f46",
-  "paginas": 2,
-  "arquivo": "assets/ebooks/escala-5x2-em-2-minutos.pdf",
-  "capa": "assets/ebooks/capas/escala-5x2-em-2-minutos.webp",
-  "mb": 0.5,
-  "descricao": "O fim da 6x1 sem complicação, em duas páginas."
+  "id": "imovel-no-nome-do-falecido",
+  "nome": "Imóvel no nome do falecido",
+  "titulo": "Imóvel no nome de quem já faleceu: como regularizar",
+  "grupo": "Família e sucessões",
+  "cor": "#7a5a2a",
+  "paginas": 7,
+  "arquivo": "assets/ebooks/imovel-no-nome-do-falecido.pdf",
+  "capa": "assets/ebooks/capas/imovel-no-nome-do-falecido.webp",
+  "mb": 0.3,
+  "descricao": "Por que regularizar, os caminhos possíveis e os riscos de vender antes da partilha."
+ },
+ {
+  "id": "inventario-em-cartorio",
+  "nome": "Inventário em cartório",
+  "titulo": "Inventário extrajudicial",
+  "grupo": "Família e sucessões",
+  "cor": "#4b3550",
+  "paginas": 10,
+  "arquivo": "assets/ebooks/inventario-em-cartorio.pdf",
+  "capa": "assets/ebooks/capas/inventario-em-cartorio.webp",
+  "mb": 0.6,
+  "descricao": "Como fazer a partilha da herança de forma rápida, segura e sem processo."
+ },
+ {
+  "id": "testamento-e-planejamento-sucessorio",
+  "nome": "Testamento e planejamento sucessório",
+  "titulo": "Testamento e planejamento sucessório",
+  "grupo": "Família e sucessões",
+  "cor": "#4b3550",
+  "paginas": 9,
+  "arquivo": "assets/ebooks/testamento-e-planejamento-sucessorio.pdf",
+  "capa": "assets/ebooks/capas/testamento-e-planejamento-sucessorio.webp",
+  "mb": 0.6,
+  "descricao": "Como organizar a herança em vida e evitar conflitos na família."
+ },
+ {
+  "id": "holding-familiar",
+  "nome": "Holding familiar",
+  "titulo": "Holding familiar: quando vale a pena",
+  "grupo": "Família e sucessões",
+  "cor": "#3d5a3a",
+  "paginas": 7,
+  "arquivo": "assets/ebooks/holding-familiar.pdf",
+  "capa": "assets/ebooks/capas/holding-familiar.webp",
+  "mb": 0.4,
+  "descricao": "Como funciona, custos e impostos, e os casos em que ela não compensa."
+ },
+ {
+  "id": "pensao-por-morte",
+  "nome": "Pensão por morte",
+  "titulo": "Pensão por morte",
+  "grupo": "Previdenciário",
+  "cor": "#1d4d63",
+  "paginas": 8,
+  "arquivo": "assets/ebooks/pensao-por-morte.pdf",
+  "capa": "assets/ebooks/capas/pensao-por-morte.webp",
+  "mb": 0.6,
+  "descricao": "Quem recebe, quanto recebe e por quanto tempo."
+ },
+ {
+  "id": "morte-de-socio",
+  "nome": "Morte de sócio",
+  "titulo": "Morte de sócio: o que acontece com a empresa",
+  "grupo": "Empresas e tributário",
+  "cor": "#1d4d63",
+  "paginas": 7,
+  "arquivo": "assets/ebooks/morte-de-socio.pdf",
+  "capa": "assets/ebooks/capas/morte-de-socio.webp",
+  "mb": 0.4,
+  "descricao": "O que diz a lei, quanto vale a parte dos herdeiros e como a empresa pode se preparar."
+ },
+ {
+  "id": "abrindo-sua-empresa",
+  "nome": "Abrindo sua empresa",
+  "titulo": "Abrindo sua empresa",
+  "grupo": "Empresas e tributário",
+  "cor": "#22364f",
+  "paginas": 8,
+  "arquivo": "assets/ebooks/abrindo-sua-empresa.pdf",
+  "capa": "assets/ebooks/capas/abrindo-sua-empresa.webp",
+  "mb": 0.6,
+  "descricao": "MEI, ME, sócios e contrato social: como começar com o pé direito."
+ },
+ {
+  "id": "consultoria-juridica-preventiva",
+  "nome": "Consultoria jurídica preventiva",
+  "titulo": "Consultoria jurídica preventiva",
+  "grupo": "Empresas e tributário",
+  "cor": "#22364f",
+  "paginas": 7,
+  "arquivo": "assets/ebooks/consultoria-juridica-preventiva.pdf",
+  "capa": "assets/ebooks/capas/consultoria-juridica-preventiva.webp",
+  "mb": 0.6,
+  "descricao": "Como o acompanhamento contínuo reduz riscos e ajuda o empresário a decidir melhor."
  },
  {
   "id": "contratos-com-seguranca",
@@ -35,6 +119,54 @@ export const EBOOKS = [
   "capa": "assets/ebooks/capas/contratos-com-seguranca.webp",
   "mb": 0.6,
   "descricao": "O que todo contrato precisa ter e os erros que custam caro."
+ },
+ {
+  "id": "recebi-uma-reclamacao-trabalhista",
+  "nome": "Recebi uma reclamação trabalhista",
+  "titulo": "Recebi uma reclamação trabalhista. E agora?",
+  "grupo": "Trabalhista",
+  "cor": "#1f4f46",
+  "paginas": 10,
+  "arquivo": "assets/ebooks/recebi-uma-reclamacao-trabalhista.pdf",
+  "capa": "assets/ebooks/capas/recebi-uma-reclamacao-trabalhista.webp",
+  "mb": 0.7,
+  "descricao": "O guia do empresário para responder ao processo sem perder prazos nem oportunidades."
+ },
+ {
+  "id": "escala-5x2",
+  "nome": "Escala 5x2",
+  "titulo": "Escala 5x2: o guia prático da nova jornada",
+  "grupo": "Trabalhista",
+  "cor": "#1f4f46",
+  "paginas": 12,
+  "arquivo": "assets/ebooks/escala-5x2.pdf",
+  "capa": "assets/ebooks/capas/escala-5x2.webp",
+  "mb": 0.8,
+  "descricao": "O guia prático do fim da escala 6x1 para empresas e trabalhadores."
+ },
+ {
+  "id": "lgpd-para-empresas",
+  "nome": "LGPD para empresas",
+  "titulo": "LGPD para empresas",
+  "grupo": "Empresas e tributário",
+  "cor": "#22364f",
+  "paginas": 9,
+  "arquivo": "assets/ebooks/lgpd-para-empresas.pdf",
+  "capa": "assets/ebooks/capas/lgpd-para-empresas.webp",
+  "mb": 0.7,
+  "descricao": "O que a Lei Geral de Proteção de Dados exige do seu negócio, sem complicação."
+ },
+ {
+  "id": "escala-5x2-em-2-minutos",
+  "nome": "Guia rápido: Escala 5x2 em 2 minutos",
+  "titulo": "Escala 5x2 em 2 minutos",
+  "grupo": "Trabalhista",
+  "cor": "#1f4f46",
+  "paginas": 2,
+  "arquivo": "assets/ebooks/escala-5x2-em-2-minutos.pdf",
+  "capa": "assets/ebooks/capas/escala-5x2-em-2-minutos.webp",
+  "mb": 0.5,
+  "descricao": "O fim da 6x1 sem complicação, em duas páginas."
  },
  {
   "id": "contrato-de-locacao",
@@ -61,18 +193,6 @@ export const EBOOKS = [
   "descricao": "Como proteger o nome, a logo e as criações da sua empresa."
  },
  {
-  "id": "lgpd-para-empresas",
-  "nome": "LGPD para empresas",
-  "titulo": "LGPD para empresas",
-  "grupo": "Empresas e tributário",
-  "cor": "#22364f",
-  "paginas": 9,
-  "arquivo": "assets/ebooks/lgpd-para-empresas.pdf",
-  "capa": "assets/ebooks/capas/lgpd-para-empresas.webp",
-  "mb": 0.7,
-  "descricao": "O que a Lei Geral de Proteção de Dados exige do seu negócio, sem complicação."
- },
- {
   "id": "pis-e-cofins-monofasico-no-simples-nacional",
   "nome": "PIS e Cofins monofásico no Simples Nacional",
   "titulo": "PIS e Cofins monofásico no Simples Nacional",
@@ -83,18 +203,6 @@ export const EBOOKS = [
   "capa": "assets/ebooks/capas/pis-e-cofins-monofasico-no-simples-nacional.webp",
   "mb": 0.6,
   "descricao": "Como empresas do Simples Nacional podem recuperar tributos pagos em dobro."
- },
- {
-  "id": "consultoria-juridica-preventiva",
-  "nome": "Consultoria jurídica preventiva",
-  "titulo": "Consultoria jurídica preventiva",
-  "grupo": "Empresas e tributário",
-  "cor": "#22364f",
-  "paginas": 7,
-  "arquivo": "assets/ebooks/consultoria-juridica-preventiva.pdf",
-  "capa": "assets/ebooks/capas/consultoria-juridica-preventiva.webp",
-  "mb": 0.6,
-  "descricao": "Como o acompanhamento contínuo reduz riscos e ajuda o empresário a decidir melhor."
  },
  {
   "id": "usucapiao",
@@ -119,18 +227,6 @@ export const EBOOKS = [
   "capa": "assets/ebooks/capas/demissao-sem-dor-de-cabeca.webp",
   "mb": 0.7,
   "descricao": "Guia da rescisão do contrato de trabalho para o empregador fazer certo da primeira vez."
- },
- {
-  "id": "recebi-uma-reclamacao-trabalhista",
-  "nome": "Recebi uma reclamação trabalhista",
-  "titulo": "Recebi uma reclamação trabalhista. E agora?",
-  "grupo": "Trabalhista",
-  "cor": "#1f4f46",
-  "paginas": 10,
-  "arquivo": "assets/ebooks/recebi-uma-reclamacao-trabalhista.pdf",
-  "capa": "assets/ebooks/capas/recebi-uma-reclamacao-trabalhista.webp",
-  "mb": 0.7,
-  "descricao": "O guia do empresário para responder ao processo sem perder prazos nem oportunidades."
  },
  {
   "id": "horas-extras-banco-de-horas-e-ponto",
@@ -169,18 +265,6 @@ export const EBOOKS = [
   "descricao": "Quem tem direito, como pedir e o que fazer se o INSS negar."
  },
  {
-  "id": "pensao-por-morte",
-  "nome": "Pensão por morte",
-  "titulo": "Pensão por morte",
-  "grupo": "Previdenciário",
-  "cor": "#1d4d63",
-  "paginas": 8,
-  "arquivo": "assets/ebooks/pensao-por-morte.pdf",
-  "capa": "assets/ebooks/capas/pensao-por-morte.webp",
-  "mb": 0.6,
-  "descricao": "Quem recebe, quanto recebe e por quanto tempo."
- },
- {
   "id": "aposentadoria-depois-da-reforma",
   "nome": "Aposentadoria depois da Reforma",
   "titulo": "Aposentadoria depois da Reforma",
@@ -205,18 +289,6 @@ export const EBOOKS = [
   "descricao": "O que fazer: recurso administrativo, novo pedido ou ação judicial."
  },
  {
-  "id": "inventario-em-cartorio",
-  "nome": "Inventário em cartório",
-  "titulo": "Inventário extrajudicial",
-  "grupo": "Família e sucessões",
-  "cor": "#4b3550",
-  "paginas": 10,
-  "arquivo": "assets/ebooks/inventario-em-cartorio.pdf",
-  "capa": "assets/ebooks/capas/inventario-em-cartorio.webp",
-  "mb": 0.6,
-  "descricao": "Como fazer a partilha da herança de forma rápida, segura e sem processo."
- },
- {
   "id": "divorcio-pensao-e-guarda",
   "nome": "Divórcio, pensão e guarda",
   "titulo": "Divórcio, pensão alimentícia e guarda",
@@ -227,18 +299,6 @@ export const EBOOKS = [
   "capa": "assets/ebooks/capas/divorcio-pensao-e-guarda.webp",
   "mb": 0.7,
   "descricao": "Guia prático para atravessar a separação protegendo os filhos e o patrimônio."
- },
- {
-  "id": "testamento-e-planejamento-sucessorio",
-  "nome": "Testamento e planejamento sucessório",
-  "titulo": "Testamento e planejamento sucessório",
-  "grupo": "Família e sucessões",
-  "cor": "#4b3550",
-  "paginas": 9,
-  "arquivo": "assets/ebooks/testamento-e-planejamento-sucessorio.pdf",
-  "capa": "assets/ebooks/capas/testamento-e-planejamento-sucessorio.webp",
-  "mb": 0.6,
-  "descricao": "Como organizar a herança em vida e evitar conflitos na família."
  },
  {
   "id": "execucao-penal-guia-para-a-familia",
@@ -299,18 +359,6 @@ export const EBOOKS = [
   "capa": "assets/ebooks/capas/compras-online-troca-e-garantia.webp",
   "mb": 0.6,
   "descricao": "O que o Código de Defesa do Consumidor garante em cada situação."
- },
- {
-  "id": "abrindo-sua-empresa",
-  "nome": "Abrindo sua empresa",
-  "titulo": "Abrindo sua empresa",
-  "grupo": "Empresas e tributário",
-  "cor": "#22364f",
-  "paginas": 8,
-  "arquivo": "assets/ebooks/abrindo-sua-empresa.pdf",
-  "capa": "assets/ebooks/capas/abrindo-sua-empresa.webp",
-  "mb": 0.6,
-  "descricao": "MEI, ME, sócios e contrato social: como começar com o pé direito."
  },
  {
   "id": "reforma-tributaria-para-pequenos-negocios",
