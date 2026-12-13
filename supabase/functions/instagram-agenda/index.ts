@@ -209,6 +209,28 @@ async function rodadaResumo(chaveAviso: string) {
   if (!j.enviado) await db.from('instagram_resumos').delete().eq('semana', semana); // tenta de novo na próxima rodada
 }
 
+// ---------- véspera das datas comemorativas ----------
+// Pedido do Rusemberg (13/12/2026): posts de datas importantes saem à 00h e, na
+// véspera, chega um e-mail só com esse post para aprovar ou cancelar (até 22h).
+// Janela: entre 16 h e 2 h antes da publicação (para 00h, das 8h às 22h da véspera).
+async function rodadaVespera(chaveAviso: string) {
+  const agora = Date.now();
+  const { data: posts } = await db.from('instagram_posts').select('id, publicar_em').eq('status', 'agendado').eq('comemorativa', true)
+    .is('vespera_enviada_em', null).gt('publicar_em', new Date(agora + 2 * 3600_000).toISOString()).lte('publicar_em', new Date(agora + 16 * 3600_000).toISOString());
+  for (const p of posts ?? []) {
+    const { data: res } = await db.from('instagram_posts').update({ vespera_enviada_em: new Date().toISOString() }).eq('id', p.id).is('vespera_enviada_em', null).select('id');
+    if (!res?.length) continue;
+    const quando = new Date(p.publicar_em).toLocaleString('pt-BR', { timeZone: 'America/Fortaleza', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    const r = await fetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/instagram-resumo-agora`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-aviso-chave': chaveAviso },
+      body: JSON.stringify({ de: p.publicar_em, ate: new Date(Date.parse(p.publicar_em) + 1000).toISOString(), titulo: `Data comemorativa: este post sai em ${quando}. Confira e, se quiser, cancele até 2 horas antes.`, assunto: `[Rusemberg Advocacia] Instagram: post de data comemorativa sai em ${quando}` }),
+    }).catch(() => null);
+    const j = r ? await r.json().catch(() => ({})) : {};
+    if (!j.enviado) await db.from('instagram_posts').update({ vespera_enviada_em: null }).eq('id', p.id);
+  }
+}
+
 Deno.serve(async (req) => {
   if (req.method !== 'POST') return new Response('método', { status: 405 });
   const chaveAviso = req.headers.get('x-aviso-chave') || '';
@@ -217,6 +239,7 @@ Deno.serve(async (req) => {
   if (Deno.env.get('INSTAGRAM_AUTOPOST') === 'false') return new Response('desligado');
   const tok = await token();
   if (tok) await rodadaPublicacao(tok);
+  await rodadaVespera(chaveAviso);
   await rodadaResumo(chaveAviso);
   return new Response(tok ? 'ok' : 'sem token');
 });

@@ -26,7 +26,7 @@ function video(capa: string | undefined, url: string) {
   const img = capa ? `<a href="${esc(url)}"><img src="${esc(capa)}" width="220" style="display:block;width:220px;border-radius:8px;border:1px solid #e5e0d6" alt="Capa do vídeo"></a>` : '';
   return `<div style="margin:8px 0">${img}<a href="${esc(url)}" style="display:inline-block;margin-top:8px;padding:9px 16px;background:#1E2227;color:#ffffff;border-radius:6px;text-decoration:none;font-size:14px">&#9654; Assistir ao vídeo</a></div>`;
 }
-async function montar(de: string, ate: string, titulo: string) {
+async function montar(de: string, ate: string, titulo: string, assunto?: string) {
   const { data: posts } = await db.from('instagram_posts').select('*').eq('status', 'agendado').gte('publicar_em', de).lt('publicar_em', ate).order('publicar_em');
   const { data: chave } = await db.rpc('instagram_credencial', { p_nome: 'instagram_veto_chave' });
   const itens = await Promise.all((posts ?? []).map(async (p: any) => {
@@ -37,12 +37,12 @@ async function montar(de: string, ate: string, titulo: string) {
     return `<tr><td style="padding:18px 0;border-top:1px solid #e5e0d6;vertical-align:top"><p style="margin:0;font-size:13px;color:#8a6d2f;text-transform:uppercase;letter-spacing:.06em"><strong>${esc(brt(p.publicar_em))}</strong> · ${tipo}</p>${midia}<p style="margin:6px 0 12px;white-space:pre-line;font-size:14px;line-height:1.5">${esc(p.legenda)}</p><a href="${esc(link)}" style="display:inline-block;padding:8px 14px;border:1px solid #b3261e;color:#b3261e;border-radius:6px;text-decoration:none;font-size:14px">Cancelar este post</a></td></tr>`;
   }));
   const html = `<div style="font-family:Arial,sans-serif;color:#16181b;max-width:600px"><p style="font-size:18px;margin:0 0 4px"><strong>${esc(titulo)}</strong></p><p style="margin:0 0 8px;color:#555">Eles serão publicados sozinhos no horário. Para vetar um post, clique em "Cancelar este post" até 2 horas antes. Toque numa imagem para vê-la em tamanho real.</p><table style="width:100%;border-collapse:collapse">${itens.join('') || '<tr><td style="padding:16px 0">Nenhum post agendado no período.</td></tr>'}</table><p style="color:#999;font-size:12px;margin-top:16px">Aviso automático do Instagram do escritório.</p></div>`;
-  const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: `Bearer ${Deno.env.get('RESEND_API_KEY')}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ from: DE, to: [PARA], subject: `[Rusemberg Advocacia] Instagram: posts da semana (${itens.length})`, html }) });
+  const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: `Bearer ${Deno.env.get('RESEND_API_KEY')}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ from: DE, to: [PARA], subject: assunto || `[Rusemberg Advocacia] Instagram: posts da semana (${itens.length})`, html }) });
   return { enviado: r.ok, status: r.status, posts: itens.length };
 }
 Deno.serve(async (req) => {
   const { data: ok } = await db.rpc('aviso_chave_confere', { p_chave: req.headers.get('x-aviso-chave') || '' });
   if (!ok) return new Response('não autorizado', { status: 401 });
   const b = await req.json().catch(() => ({}));
-  return Response.json(await montar(b.de, b.ate, b.titulo || 'Posts do @rusembergadv nos próximos dias'));
+  return Response.json(await montar(b.de, b.ate, b.titulo || 'Posts do @rusembergadv nos próximos dias', b.assunto));
 });
