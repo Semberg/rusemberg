@@ -25,3 +25,12 @@ https://:version.:project.pages.dev/*
 /painel*
   X-Robots-Tag: noindex, nofollow
   Cache-Control: no-store
+
+# Mídias do Instagram do escritório (publicadas pelo sistema próprio, 13/12/2026)
+/ig/*
+  X-Robots-Tag: noindex
+  Cache-Control: public, max-age=3600
+
+/instagram-cancelar*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store

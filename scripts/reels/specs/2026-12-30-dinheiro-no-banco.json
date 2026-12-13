@@ -1,0 +1,25 @@
+{
+  "id": "2026-12-30-dinheiro-no-banco",
+  "blocks": [
+    {
+      "say": "Um parente faleceu e deixou dinheiro no banco. E agora?",
+      "style": "Confident, authoritative and warm Brazilian Portuguese lawyer with strong presence, opening with a question that hooks the listener",
+      "scene": "<span class='tag'>Herança</span><h1>Dinheiro parado <em>no banco</em> de quem faleceu?</h1>"
+    },
+    {
+      "say": "FGTS, PIS PASEP e pequenos saldos podem ser liberados por alvará judicial.",
+      "style": "Clear, steady and credible, explaining with calm authority",
+      "scene": "<span class='tag'>Alvará judicial</span><h1>FGTS, PIS/PASEP e <em>pequenos saldos</em></h1><p style='margin-top:40px'>podem ser liberados por alvará.</p><p class='src'>Lei nº 6.858/1980</p>"
+    },
+    {
+      "say": "Quando não há outros bens a partilhar, isso evita um inventário completo.",
+      "style": "Clear, steady and credible, explaining with calm authority",
+      "scene": "<span class='tag'>A vantagem</span><h1>Sem outros bens? <em>Caminho mais curto.</em></h1>"
+    },
+    {
+      "say": "Reúna a certidão de óbito e os extratos, e procure orientação para pedir do jeito certo.",
+      "style": "Firm, trustworthy and inviting closing, with presence",
+      "scene": "<span class='tag'>Primeiro passo</span><h1>Certidão de óbito e <em>extratos</em>.</h1><p style='margin-top:40px'>Com eles, o pedido começa certo.</p>"
+    }
+  ]
+}

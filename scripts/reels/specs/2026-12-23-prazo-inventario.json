@@ -1,0 +1,25 @@
+{
+  "id": "2026-12-23-prazo-inventario",
+  "blocks": [
+    {
+      "say": "Você sabia que o inventário tem prazo?",
+      "style": "Confident, authoritative and warm Brazilian Portuguese lawyer with strong presence, opening with a question that hooks the listener",
+      "scene": "<span class='tag'>Inventário</span><h1>O inventário <em>tem prazo.</em></h1>"
+    },
+    {
+      "say": "A lei dá dois meses, contados do falecimento, para abrir o inventário.",
+      "style": "Clear, steady and credible, explaining with calm authority",
+      "scene": "<span class='tag'>O prazo</span><div class='big'><span data-count='2'>2</span> meses</div><p style='margin-top:40px'>contados do falecimento</p><p class='src'>CPC, art. 611</p>"
+    },
+    {
+      "say": "Passou do prazo? Pode haver multa sobre o imposto de transmissão, conforme a lei de cada estado.",
+      "style": "Clear, steady and credible, explaining with calm authority",
+      "scene": "<span class='tag'>Atrasou?</span><h1>Pode haver <em>multa</em> no imposto.</h1><p style='margin-top:40px'>Sobre o ITCD, conforme a lei de cada estado.</p>"
+    },
+    {
+      "say": "Se a família está de acordo, dá para fazer em cartório. Converse com um advogado antes de assinar qualquer coisa.",
+      "style": "Firm, trustworthy and inviting closing, with presence",
+      "scene": "<span class='tag'>O caminho</span><h1>Família de acordo? <em>Cartório.</em></h1><p style='margin-top:40px'>Com advogado, sem processo judicial.</p><p class='src'>CPC, art. 610</p>"
+    }
+  ]
+}
