@@ -1,5 +1,5 @@
 // Biblioteca de e-books: estante, filtro por tema e download com cadastro
-import { EBOOKS } from './ebooks-dados.js?v=20261122c';
+import { EBOOKS } from './ebooks-dados.js?v=20261213a';
 
 const SUPABASE_URL = 'https://nbhgumvxbjaosdupxzph.supabase.co';
 const SUPABASE_CHAVE = 'sb_publishable_T2tLyvBffPszI9rSGF-FfA_kPJTzpGn'; // chave pública: só permite chamar a função de registro
@@ -19,12 +19,15 @@ const filtros = document.getElementById('ebFiltros');
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // abas por área, iguais às do site
-const ABA = (g) => ({ Trabalhista: 'Trabalho', Penal: 'Penal e Execução Penal', 'Previdenciário': 'Previdenciário' })[g] || 'Outras áreas';
+// abas (13/12/2026): primeiro o foco do escritório, depois as outras áreas
+const SUCESSOES = ['dinheiro-do-falecido', 'imovel-no-nome-do-falecido', 'inventario-em-cartorio', 'testamento-e-planejamento-sucessorio', 'holding-familiar', 'pensao-por-morte'];
+const EMPRESAS = ['morte-de-socio', 'abrindo-sua-empresa', 'consultoria-juridica-preventiva', 'contratos-com-seguranca', 'recebi-uma-reclamacao-trabalhista', 'escala-5x2', 'escala-5x2-em-2-minutos', 'lgpd-para-empresas', 'marcas-e-patentes', 'reforma-tributaria-para-pequenos-negocios', 'pis-e-cofins-monofasico-no-simples-nacional'];
+const ABA = (e) => SUCESSOES.includes(e.id) ? 'Herança e sucessão' : EMPRESAS.includes(e.id) ? 'Empresas' : 'Outras áreas';
 function livroHTML(e, i) {
   // a espessura acompanha o número de páginas, sempre com aparência de livro encorpado
   const esp = Math.round(26 + Math.min(e.paginas, 14) * 1.6);
   return `
-  <article class="eb-item" data-grupo="${esc(ABA(e.grupo))}" style="--i:${i}">
+  <article class="eb-item" data-grupo="${esc(ABA(e))}" style="--i:${i}">
     <button type="button" class="eb-livro" data-id="${esc(e.id)}" style="--cor:${e.cor};--esp:${esp}px" aria-label="Baixar o e-book ${esc(e.nome)}">
       <span class="eb-3d">
         <span class="eb-capa"><img src="${esc(e.capa)}" alt="" loading="lazy" width="420" height="594"></span>
@@ -42,8 +45,8 @@ function livroHTML(e, i) {
 }
 estante.innerHTML = EBOOKS.map(livroHTML).join('');
 
-const grupos = ['Todos', 'Trabalho', 'Penal e Execução Penal', 'Previdenciário', 'Outras áreas'];
-filtros.innerHTML = grupos.map((g, i) => `<button type="button" class="${i ? '' : 'is-on'}" data-grupo="${esc(g)}">${esc(g)}${i ? ` <small>${EBOOKS.filter((e) => ABA(e.grupo) === g).length}</small>` : ` <small>${EBOOKS.length}</small>`}</button>`).join('');
+const grupos = ['Todos', 'Herança e sucessão', 'Empresas', 'Outras áreas'];
+filtros.innerHTML = grupos.map((g, i) => `<button type="button" class="${i ? '' : 'is-on'}" data-grupo="${esc(g)}">${esc(g)}${i ? ` <small>${EBOOKS.filter((e) => ABA(e) === g).length}</small>` : ` <small>${EBOOKS.length}</small>`}</button>`).join('');
 filtros.addEventListener('click', (ev) => {
   const b = ev.target.closest('button'); if (!b) return;
   filtros.querySelectorAll('button').forEach((x) => x.classList.toggle('is-on', x === b));
