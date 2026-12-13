@@ -33,7 +33,7 @@
   <a class="marca" href="#topo"><img src="/assets/icon-marca.png" alt=""><span><b>Rusemberg Fernandes</b><small>Advogado</small></span></a>
   <nav class="nav" id="nav" aria-label="Principal">
    <a href="#situacao">Qual é o meu caso?</a>
-   <div class="drop" id="drop"><button type="button" aria-expanded="false" aria-controls="subAreas">Áreas <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 4.5l4 4 4-4"/></svg></button><div class="sub" id="subAreas"><span class="grp">Áreas principais</span><a href="/sucessoes">Inventário e Sucessões</a><a href="/empresarial">Empresas</a><span class="grp">Outras áreas</span><a href="/trabalhista">Direito do Trabalho</a><a href="/penal">Penal e Execução Penal</a><a href="/previdenciario">Previdenciário</a><a href="/civil">Direito Civil</a><a href="/imobiliario">Direito Imobiliário</a><a href="/execucao-civil">Execução Civil</a><a href="/familia">Família</a><a href="/consumidor">Direito do Consumidor</a></div></div>
+   <div class="drop" id="drop"><button type="button" aria-expanded="false" aria-controls="subAreas">Áreas <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 4.5l4 4 4-4"/></svg></button><div class="sub" id="subAreas"><span class="grp">Áreas principais</span><a href="/sucessoes">Inventário e Sucessões</a><a href="/empresarial">Empresas</a><span class="grp">Também atendo</span><a href="/penal">Penal e Execução Penal</a><a href="/imobiliario">Direito Imobiliário</a><a href="/familia">Família</a><a href="/trabalhista">Direito do Trabalho</a><a href="/previdenciario">Previdenciário</a><a href="/civil">Direito Civil</a><a href="/execucao-civil">Execução Civil</a><a href="/consumidor">Direito do Consumidor</a></div></div>
    <a href="/escala-5x2">Escala 5x2</a><a href="/sobre">Sobre</a><a href="/artigos">Artigos</a><a href="/ebooks">E-books</a><a href="#contato">Contato</a>
   </nav>
   <a class="btn btn-gold" href="https://wa.me/5583996069271?text=Ol%C3%A1%2C%20gostaria%20de%20agendar%20uma%20consulta.">Agendar consulta</a>
@@ -167,7 +167,10 @@
 .pilar h3{font-size:28px;margin-bottom:10px}
 .pilar p{color:var(--muted);font-size:16px}
 .pilar .ir{margin-top:auto;color:var(--gold-d);font-weight:500;font-size:15px}
-.outras{margin-top:56px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line)}
+.outras-cab{margin-top:84px;padding-top:44px;border-top:2px solid var(--line);display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+.outras-cab h3{font:600 30px/1.1 var(--serif);color:var(--head);margin:6px 0 0}
+.outras-cab p{color:var(--muted);max-width:46ch;margin:0}
+.outras{margin-top:28px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line)}
 .outra{display:flex;gap:16px;align-items:center;padding:20px 16px 20px 0;border-bottom:1px solid var(--line);text-decoration:none}
 .outra img{width:58px;height:58px;object-fit:cover;flex:none}
 .outra b{display:block;font:600 21px/1.15 var(--serif);color:var(--head)}
@@ -186,16 +189,19 @@
    <a class="pilar reveal" href="/sucessoes#servicos"><img src="/assets/img/pen-sm.webp" alt="Caneta sobre documento, representando testamento e planejamento" loading="lazy"><div><h3>Planejamento Sucessório</h3><p>Testamento, doação em vida e holding familiar para organizar a sucessão com antecedência, reduzir conflitos e prever custos e impostos.</p><span class="ir">Ver a página da área →</span></div></a>
    <a class="pilar reveal" href="/empresarial"><img src="/assets/img/conference-sm.webp" alt="Sala de reuniões com mesa de madeira e cadeiras de couro" loading="lazy"><div><h3>Empresas</h3><p>Assessoria mensal para pequenas e médias empresas: contratos, sócios, cobrança e defesa trabalhista do empregador, com experiência em gestão.</p><span class="ir">Ver a página da área →</span></div></a>
   </div>
+  <div class="outras-cab reveal">
+   <div><div class="kick">Outras áreas</div><h3>Também atendo</h3></div>
+   <p>Fora do foco principal, sigo atendendo casos destas áreas, com o mesmo cuidado.</p>
+  </div>
   <div class="outras">
-   <a class="outra reveal" href="/trabalhista"><img src="/assets/img/conference-sm.webp" alt=""><span><b>Direito do Trabalho</b><small>Empresas e trabalhadores</small></span></a>
    <a class="outra reveal" href="/penal"><img src="/assets/img/penal-sm.webp" alt=""><span><b>Penal e Execução Penal</b><small>Defesa e execução da pena</small></span></a>
-   <a class="outra reveal" href="/previdenciario"><img src="/assets/img/hourglass-sm.webp" alt=""><span><b>Previdenciário</b><small>INSS, aposentadoria, BPC e pensão</small></span></a>
    <a class="outra reveal" href="/imobiliario"><img src="/assets/img/balconies-sm.webp" alt=""><span><b>Direito Imobiliário</b><small>Compra, venda, locação e condomínio</small></span></a>
+   <a class="outra reveal" href="/familia"><img src="/assets/img/familia-sm.webp" alt=""><span><b>Família</b><small>Divórcio, pensão e guarda</small></span></a>
+   <a class="outra reveal" href="/trabalhista"><img src="/assets/img/conference-sm.webp" alt=""><span><b>Direito do Trabalho</b><small>Empresas e trabalhadores</small></span></a>
+   <a class="outra reveal" href="/previdenciario"><img src="/assets/img/hourglass-sm.webp" alt=""><span><b>Previdenciário</b><small>INSS, aposentadoria, BPC e pensão</small></span></a>
    <a class="outra reveal" href="/civil"><img src="/assets/img/pen-sm.webp" alt=""><span><b>Direito Civil</b><small>Contratos, cobranças e indenizações</small></span></a>
    <a class="outra reveal" href="/execucao-civil"><img src="/assets/img/typewriter-sm.webp" alt=""><span><b>Execução Civil</b><small>Cobrança judicial e defesa do executado</small></span></a>
-   <a class="outra reveal" href="/familia"><img src="/assets/img/familia-sm.webp" alt=""><span><b>Família</b><small>Divórcio, pensão e guarda</small></span></a>
    <a class="outra reveal" href="/consumidor"><img src="/assets/img/consumidor-sm.webp" alt=""><span><b>Consumidor</b><small>Negativação, juros e cobranças indevidas</small></span></a>
-   <a class="outra reveal" href="/escala-5x2"><img src="/assets/img/typewriter-sm.webp" alt=""><span><b>Escala 5x2</b><small>Simulador gratuito para empresas</small></span></a>
   </div>
  </div>
 </section>
