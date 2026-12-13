@@ -1,0 +1,62 @@
+name: Reels do Instagram (voz e vídeo)
+
+# Gera os Reels do @rusembergadv com a voz do escritório (Sadaltager, Gemini TTS)
+# a partir dos roteiros em scripts/reels/specs/ e grava o MP4 e a capa em
+# ig/<data>/ no próprio branch, junto com a voz em scripts/reels/voz/ (refazer só
+# o visual não gasta cota). Só gera o que ainda não existe.
+# A chave fica no segredo GEMINI_API_KEY deste repositório (nunca no código).
+
+on:
+  push:
+    paths:
+      - "scripts/reels/specs/**"
+      - "scripts/reels/build.py"
+  workflow_dispatch:
+    inputs:
+      ids:
+        description: "Ids dos roteiros (separados por espaço). Vazio = todos os que faltam."
+        required: false
+      force:
+        description: "Refazer o vídeo mesmo se já existir (reaproveita a voz)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: reels-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Ferramentas
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+          pip install -q playwright==1.49.1
+          python -m playwright install --with-deps chromium
+      - name: Gerar vídeos
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          IDS: ${{ github.event.inputs.ids }}
+          FORCE: ${{ github.event.inputs.force }}
+        run: |
+          args=""
+          if [ "$FORCE" = "true" ]; then args="--force"; fi
+          python scripts/reels/build.py $args $IDS
+      - name: Gravar no branch
+        run: |
+          git add ig scripts/reels/voz
+          if git diff --cached --quiet; then echo "Nada novo."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Reels: vídeos gerados com a voz do escritório"
+          git push

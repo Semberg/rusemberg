@@ -1,0 +1,25 @@
+{
+  "id": "2027-01-06-imovel-no-nome-do-falecido",
+  "blocks": [
+    {
+      "say": "Herdou um imóvel que ainda está no nome de quem faleceu?",
+      "style": "Confident, authoritative and warm Brazilian Portuguese lawyer with strong presence, opening with a question that hooks the listener",
+      "scene": "<span class='tag'>Imóvel herdado</span><h1>Ainda está no nome <em>de quem faleceu?</em></h1>"
+    },
+    {
+      "say": "Enquanto não houver partilha registrada, ele não pode ser vendido nem financiado normalmente.",
+      "style": "Clear, steady and credible, explaining with calm authority",
+      "scene": "<span class='tag'>O problema</span><h1>Não dá para <em>vender</em> nem <em>financiar</em>.</h1><p style='margin-top:40px'>Enquanto a partilha não for registrada.</p>"
+    },
+    {
+      "say": "A regularização passa pelo inventário e, depois, pelo registro no cartório de imóveis.",
+      "style": "Clear, steady and credible, explaining with calm authority",
+      "scene": "<span class='tag'>A solução</span><h1>Inventário e <em>registro.</em></h1><p style='margin-top:40px'>Primeiro a partilha, depois o cartório de imóveis.</p>"
+    },
+    {
+      "say": "Quanto antes você resolve, mais cedo o imóvel volta a ter valor de mercado.",
+      "style": "Firm, trustworthy and inviting closing, with presence",
+      "scene": "<span class='tag'>Não deixe para depois</span><h1>Imóvel regular <em>vale mais.</em></h1>"
+    }
+  ]
+}
