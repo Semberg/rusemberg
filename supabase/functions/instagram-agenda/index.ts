@@ -251,6 +251,30 @@ async function rodadaSubstitutos(chaveAviso: string) {
   }
 }
 
+// Artigos do site (13/12/2026): aprovação EXPRESSA do Rusemberg; silêncio não publica.
+// A tarefa semanal grava o artigo em site_artigos (status 'aguardando') com a prévia;
+// aqui só se manda, uma vez, o e-mail com a prévia e os botões Aprovar / Reprovar.
+async function rodadaArtigos() {
+  const { data: artigos } = await db.from('site_artigos').select('id, titulo, resumo, url_previa').eq('status', 'aguardando').is('aviso_em', null);
+  if (!artigos?.length) return;
+  const { data: chave } = await db.rpc('instagram_credencial', { p_nome: 'instagram_veto_chave' });
+  for (const a of artigos) {
+    const { data: res } = await db.from('site_artigos').update({ aviso_em: new Date().toISOString() }).eq('id', a.id).is('aviso_em', null).select('id');
+    if (!res?.length) continue;
+    const link = `${SITE}/artigo-aprovar?id=${encodeURIComponent(a.id)}&s=${await hmac(String(chave), 'artigo:' + a.id)}`;
+    const ok = await email(`[Rusemberg Advocacia] Artigo para aprovar: ${a.titulo}`,
+      `<div style="font-family:Arial,sans-serif;color:#16181b;max-width:600px">
+<p style="font-size:13px;color:#8a6d2f;text-transform:uppercase;letter-spacing:.06em;margin:0">Artigo novo para o site</p>
+<p style="font-size:22px;margin:6px 0 10px"><strong>${esc(a.titulo)}</strong></p>
+<p style="font-size:15px;line-height:1.5;margin:0 0 16px">${esc(a.resumo || '')}</p>
+<p style="margin:0 0 18px"><a href="${esc(a.url_previa)}" style="display:inline-block;padding:10px 16px;background:#1E2227;color:#fff;border-radius:6px;text-decoration:none">Ler o artigo completo (prévia)</a></p>
+<p style="font-size:15px;line-height:1.5;margin:0 0 12px">O artigo <strong>só será publicado se você aprovar</strong>. Se não gostar, reprove e diga o que quer mudar: ele é refeito e volta para a sua aprovação.</p>
+<p><a href="${esc(link)}" style="display:inline-block;padding:10px 16px;background:#2e7d4f;color:#fff;border-radius:6px;text-decoration:none;margin-right:8px">Aprovar ou reprovar</a></p>
+<p style="color:#999;font-size:12px;margin-top:18px">Aviso automático do site do escritório.</p></div>`);
+    if (!ok) await db.from('site_artigos').update({ aviso_em: null }).eq('id', a.id);
+  }
+}
+
 Deno.serve(async (req) => {
   if (req.method !== 'POST') return new Response('método', { status: 405 });
   const chaveAviso = req.headers.get('x-aviso-chave') || '';
@@ -259,6 +283,7 @@ Deno.serve(async (req) => {
   if (Deno.env.get('INSTAGRAM_AUTOPOST') === 'false') return new Response('desligado');
   const tok = await token();
   if (tok) await rodadaPublicacao(tok);
+  await rodadaArtigos();
   await rodadaSubstitutos(chaveAviso);
   await rodadaVespera(chaveAviso);
   await rodadaResumo(chaveAviso);

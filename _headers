@@ -34,3 +34,7 @@ https://:version.:project.pages.dev/*
 /instagram-cancelar*
   X-Robots-Tag: noindex, nofollow
   Cache-Control: no-store
+
+/artigo-aprovar*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
