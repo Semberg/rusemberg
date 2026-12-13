@@ -19,10 +19,19 @@ ICONES = {
     "inventario": "<rect x='60' y='40' width='120' height='160' rx='8'/><path d='M90 85h60M90 115h60M90 145h35'/><circle cx='160' cy='170' r='26' stroke='#E7C766'/><path d='M149 170l8 8 15-16' stroke='#E7C766'/>",
     "heranca": "<path d='M120 40 200 105H40Z'/><path d='M55 105v95h130v-95'/><circle cx='100' cy='150' r='14'/><circle cx='140' cy='150' r='14'/><path d='M80 200c0-20 40-20 40 0M120 200c0-20 40-20 40 0' stroke='#E7C766'/>",
     "testamento": "<path d='M70 40h80l30 30v130H70Z'/><path d='M150 40v30h30'/><path d='M90 95h70M90 120h70M90 145h45'/><path d='M100 178c15-14 25 10 40-4s25 4 30-2' stroke='#E7C766'/>",
+    "sobre": "<circle cx='120' cy='85' r='38'/><path d='M55 200c0-40 30-62 65-62s65 22 65 62'/><path d='M100 165l20 16 20-16' stroke='#E7C766'/>",
+    "guias": "<path d='M40 60c30-12 60-12 80 6v134c-20-18-50-18-80-6Z'/><path d='M200 60c-30-12-60-12-80 6v134c20-18 50-18 80-6Z'/><path d='M150 95h28M150 125h28' stroke='#E7C766'/>",
+    "atendimento": "<path d='M40 60h160v100H105l-40 32v-32H40Z'/><path d='M80 100h80M80 128h50' stroke='#E7C766'/>",
     "empresas": "<rect x='50' y='75' width='140' height='115' rx='8'/><path d='M50 112h140'/><rect x='95' y='45' width='50' height='30' rx='5'/><circle cx='120' cy='112' r='10' stroke='#E7C766' fill='#16191d'/>",
 }
 
 STORIES = {
+    "sobre": ("Sobre", "Rusemberg Tavares Fernandes, advogado inscrito na OAB/PB sob o nº 30.070.",
+              ["Mais de 20 anos dirigindo e gerenciando empresas antes da advocacia", "Pós-graduado em Direito Civil e Processual Civil e em Direito Imobiliário", "Foco em inventário, herança, sucessão e empresas"]),
+    "guias": ("Guias", "Guias gratuitos, em linguagem simples, para ler antes da consulta.",
+              ["Inventário extrajudicial e imóvel no nome do falecido", "Dinheiro do falecido: banco, FGTS e precatórios", "Holding familiar e morte de sócio"]),
+    "atendimento": ("Atendimento", "Presencial em Campina Grande e João Pessoa, ou online para todo o Brasil.",
+                    ["Você conta o caso pelo WhatsApp e combinamos o horário", "Na consulta, caminhos, riscos e prazos explicados com clareza", "Honorários e contrato sempre por escrito"]),
     "inventario": ("Inventário", "Quando alguém falece, os bens só podem ser vendidos ou transferidos depois do inventário.",
                    ["Pode ser feito em cartório, quando os herdeiros estão de acordo", "Na Justiça, quando há conflito ou exigência legal", "Deve ser aberto em até 2 meses do óbito (CPC, art. 611)"]),
     "heranca": ("Herança", "Dinheiro em banco, imóvel no nome do falecido, FGTS, precatório: cada um tem um caminho.",
@@ -61,9 +70,10 @@ def story(k):
 
 async def main(out):
     os.makedirs(out, exist_ok=True)
+    so = os.environ.get("SO", "").split(",") if os.environ.get("SO") else list(ICONES)
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        for k in ICONES:
+        for k in so:
             for nome, html in ((f"Capa destaque - {STORIES[k][0]}.jpg", capa(k)), (f"Story destaque - {STORIES[k][0]}.jpg", story(k))):
                 pg = await b.new_page(viewport={"width": 1080, "height": 1920})
                 await pg.set_content(html)
