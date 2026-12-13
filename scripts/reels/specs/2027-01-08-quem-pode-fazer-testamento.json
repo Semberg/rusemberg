@@ -1,0 +1,25 @@
+{
+  "id": "2027-01-08-quem-pode-fazer-testamento",
+  "blocks": [
+    {
+      "say": "Quem pode fazer um testamento?",
+      "style": "Confident, authoritative and warm Brazilian Portuguese lawyer with strong presence, opening with a question that hooks the listener",
+      "scene": "<span class='tag'>Testamento</span><h1>Quem pode <em>fazer?</em></h1>"
+    },
+    {
+      "say": "Qualquer pessoa capaz, a partir dos dezesseis anos.",
+      "style": "Clear, steady and credible, explaining with calm authority",
+      "scene": "<span class='tag'>A idade</span><div class='big'>16+</div><p style='margin-top:40px'>Pessoa capaz, a partir dos 16 anos.</p><p class='src'>Código Civil, art. 1.860</p>"
+    },
+    {
+      "say": "Mas quem tem filhos, pais ou cônjuge só pode dispor livremente de metade do patrimônio.",
+      "style": "Clear, steady and credible, explaining with calm authority",
+      "scene": "<span class='tag'>O limite</span><h1>Com herdeiros necessários, <em>só metade.</em></h1><p class='src'>Código Civil, arts. 1.789 e 1.845</p>"
+    },
+    {
+      "say": "Público, cerrado ou particular: cada tipo tem regras próprias. Vale orientação para não ser anulado depois.",
+      "style": "Firm, trustworthy and inviting closing, with presence",
+      "scene": "<span class='tag'>Os tipos</span><h1>Público, cerrado <em>ou particular.</em></h1><p style='margin-top:40px'>Cada um com regras próprias.</p><p class='src'>Código Civil, art. 1.862</p>"
+    }
+  ]
+}

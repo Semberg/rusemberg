@@ -1,0 +1,25 @@
+{
+  "id": "2027-01-13-herdeiro-paga-divida",
+  "blocks": [
+    {
+      "say": "O herdeiro tem que pagar as dívidas de quem faleceu?",
+      "style": "Confident, authoritative and warm Brazilian Portuguese lawyer with strong presence, opening with a question that hooks the listener",
+      "scene": "<span class='tag'>Dívidas</span><h1>O herdeiro paga <em>as dívidas?</em></h1>"
+    },
+    {
+      "say": "As dívidas são pagas com os bens da própria herança.",
+      "style": "Clear, steady and credible, explaining with calm authority",
+      "scene": "<span class='tag'>A regra</span><h1>Quem paga é a <em>herança.</em></h1>"
+    },
+    {
+      "say": "O herdeiro não responde além do que recebeu. Ninguém herda dívida maior que a herança.",
+      "style": "Clear, steady and credible, explaining with calm authority",
+      "scene": "<span class='tag'>O limite</span><h1>Nunca além do que <em>recebeu.</em></h1><p class='src'>Código Civil, art. 1.792</p>"
+    },
+    {
+      "say": "Por isso o inventário apura bens e dívidas antes da partilha. Fale com um advogado antes de pagar qualquer cobrança.",
+      "style": "Firm, trustworthy and inviting closing, with presence",
+      "scene": "<span class='tag'>Antes de pagar</span><h1>Bens e dívidas <em>no inventário.</em></h1>"
+    }
+  ]
+}
