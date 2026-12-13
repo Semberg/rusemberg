@@ -231,6 +231,26 @@ async function rodadaVespera(chaveAviso: string) {
   }
 }
 
+// Substitutos de posts reprovados (13/12/2026): quando o Rusemberg reprova um post
+// pelo e-mail e diz o que quer, a tarefa agendada de reprovações cria o novo post com
+// substituto_de preenchido. Aqui só se manda o e-mail de aprovação dele, uma vez.
+async function rodadaSubstitutos(chaveAviso: string) {
+  const { data: posts } = await db.from('instagram_posts').select('id, publicar_em').eq('status', 'agendado')
+    .not('substituto_de', 'is', null).is('aviso_substituto_em', null).gt('publicar_em', new Date(Date.now() + 2 * 3600_000).toISOString());
+  for (const p of posts ?? []) {
+    const { data: res } = await db.from('instagram_posts').update({ aviso_substituto_em: new Date().toISOString() }).eq('id', p.id).is('aviso_substituto_em', null).select('id');
+    if (!res?.length) continue;
+    const quando = new Date(p.publicar_em).toLocaleString('pt-BR', { timeZone: 'America/Fortaleza', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    const r = await fetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/instagram-resumo-agora`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-aviso-chave': chaveAviso },
+      body: JSON.stringify({ de: p.publicar_em, ate: new Date(Date.parse(p.publicar_em) + 1000).toISOString(), titulo: `Post refeito a seu pedido. Sai em ${quando}. Se ainda não estiver bom, reprove de novo e diga o que quer.`, assunto: `[Rusemberg Advocacia] Instagram: post refeito para aprovação (sai em ${quando})` }),
+    }).catch(() => null);
+    const j = r ? await r.json().catch(() => ({})) : {};
+    if (!j.enviado) await db.from('instagram_posts').update({ aviso_substituto_em: null }).eq('id', p.id);
+  }
+}
+
 Deno.serve(async (req) => {
   if (req.method !== 'POST') return new Response('método', { status: 405 });
   const chaveAviso = req.headers.get('x-aviso-chave') || '';
@@ -239,6 +259,7 @@ Deno.serve(async (req) => {
   if (Deno.env.get('INSTAGRAM_AUTOPOST') === 'false') return new Response('desligado');
   const tok = await token();
   if (tok) await rodadaPublicacao(tok);
+  await rodadaSubstitutos(chaveAviso);
   await rodadaVespera(chaveAviso);
   await rodadaResumo(chaveAviso);
   return new Response(tok ? 'ok' : 'sem token');

@@ -1,6 +1,8 @@
 // Veto de post do Instagram do escritório (13/12/2026). Chamado pela página
 // rusemberg.adv.br/instagram-cancelar, que vem do link do e-mail de domingo.
-// GET ?id&s mostra o post; POST {id, s} cancela. Abrir o link nunca cancela.
+// GET ?id&s mostra o post; POST {id, s} cancela; POST {id, s, acao:'refazer', motivo}
+// reprova e pede outro no lugar (13/12/2026): a tarefa agendada de reprovações lê o
+// motivo, faz o substituto e o manda para aprovação. Abrir o link nunca muda nada.
 // O link é assinado (HMAC com privado.credenciais.instagram_veto_chave) e só
 // vale para um post agendado, até 2 horas antes do horário.
 import { createClient } from 'npm:@supabase/supabase-js@2';
@@ -32,12 +34,17 @@ Deno.serve(async (req) => {
   const json = (d: unknown, status = 200) => new Response(JSON.stringify(d), { status, headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
 
-  let id = '', s = '';
+  let id = '', s = '', acao = 'cancelar', motivo = '';
   if (req.method === 'GET') {
     const u = new URL(req.url);
     id = u.searchParams.get('id') || ''; s = u.searchParams.get('s') || '';
   } else if (req.method === 'POST') {
-    try { const b = await req.json(); id = String(b.id || ''); s = String(b.s || ''); } catch { /* vazio */ }
+    try {
+      const b = await req.json();
+      id = String(b.id || ''); s = String(b.s || '');
+      acao = b.acao === 'refazer' ? 'refazer' : 'cancelar';
+      motivo = String(b.motivo || '').trim().slice(0, 2000);
+    } catch { /* vazio */ }
   } else return json({ erro: 'metodo' }, 405);
 
   const { data: chave } = await db.rpc('instagram_credencial', { p_nome: 'instagram_veto_chave' });
@@ -50,9 +57,14 @@ Deno.serve(async (req) => {
   if (req.method === 'GET') {
     return json({ id: p.id, publicar_em: p.publicar_em, legenda: p.legenda, capa: (p.imagens as string[])[0] ?? null, video: p.video, status: p.status, pode_cancelar: p.status === 'agendado' && Date.now() < prazo });
   }
-  if (p.status === 'cancelado') return json({ resultado: 'ja_cancelado' });
+  if (p.status === 'cancelado' || p.status === 'reprovado') return json({ resultado: 'ja_cancelado' });
   if (p.status !== 'agendado' || Date.now() >= prazo) return json({ resultado: 'fora_do_prazo', status: p.status }, 409);
-  const { data } = await db.from('instagram_posts').update({ status: 'cancelado', cancelado_em: new Date().toISOString() })
+  if (acao === 'refazer' && motivo.length < 3) return json({ resultado: 'motivo_vazio' }, 400);
+  const agora = new Date().toISOString();
+  const mudanca = acao === 'refazer'
+    ? { status: 'reprovado', reprovado_em: agora, cancelado_em: agora, motivo, refazer: true }
+    : { status: 'cancelado', cancelado_em: agora };
+  const { data } = await db.from('instagram_posts').update(mudanca)
     .eq('id', id).eq('status', 'agendado').gt('publicar_em', new Date(Date.now() + ANTECEDENCIA_MS).toISOString()).select('id');
-  return data?.length ? json({ resultado: 'cancelado' }) : json({ resultado: 'fora_do_prazo' }, 409);
+  return data?.length ? json({ resultado: acao === 'refazer' ? 'reprovado' : 'cancelado' }) : json({ resultado: 'fora_do_prazo' }, 409);
 });
