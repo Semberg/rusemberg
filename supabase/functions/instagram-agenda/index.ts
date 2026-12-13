@@ -191,44 +191,76 @@ async function rodadaPublicacao(tok: string) {
 }
 
 // ---------- resumo de domingo ----------
-async function rodadaResumo() {
+// O e-mail é montado pela função instagram-resumo-agora (todas as imagens do
+// carrossel e a capa do vídeo com o botão), para os dois envios terem o mesmo formato.
+async function rodadaResumo(chaveAviso: string) {
   const agora = new Date();
   const local = new Date(agora.toLocaleString('en-US', { timeZone: 'America/Fortaleza' }));
   if (local.getDay() !== 0 || local.getHours() < 12) return;
   const semana = `${local.getFullYear()}-${String(local.getMonth() + 1).padStart(2, '0')}-${String(local.getDate()).padStart(2, '0')}`;
   const { data: res } = await db.from('instagram_resumos').upsert({ semana }, { onConflict: 'semana', ignoreDuplicates: true }).select('semana');
   if (!res?.length) return; // já enviado nesta semana
-  const ate = new Date(agora.getTime() + 8 * 86400_000).toISOString();
-  const { data: posts } = await db.from('instagram_posts').select('*').eq('status', 'agendado')
-    .gte('publicar_em', agora.toISOString()).lte('publicar_em', ate).order('publicar_em');
-  const { data: chave } = await db.rpc('instagram_credencial', { p_nome: 'instagram_veto_chave' });
-  const itens = await Promise.all(((posts ?? []) as Post[]).map(async (p) => {
-    const link = `${SITE}/instagram-cancelar?id=${encodeURIComponent(p.id)}&s=${await hmac(String(chave), p.id)}`;
-    const capa = p.imagens[0] ? `<img src="${esc(p.imagens[0])}" width="180" style="display:block;border-radius:6px;margin:0 0 8px" alt="">` : '';
-    const tipo = p.video ? 'Reel com voz' : p.imagens.length > 1 ? `Carrossel (${p.imagens.length} imagens)` : 'Imagem';
-    const assistir = p.video ? ` · <a href="${esc(p.video)}" style="color:#8a6d2f">Assistir ao vídeo</a>` : '';
-    return `<tr><td style="padding:16px 0;border-top:1px solid #e5e0d6;vertical-align:top">
-${capa}<p style="margin:0;font-size:13px;color:#8a6d2f;text-transform:uppercase;letter-spacing:.06em">${esc(brt(p.publicar_em))} · ${tipo}${assistir}</p>
-<p style="margin:6px 0 10px;white-space:pre-line;font-size:14px">${esc(p.legenda.slice(0, 400))}${p.legenda.length > 400 ? '…' : ''}</p>
-<a href="${esc(link)}" style="display:inline-block;padding:8px 14px;border:1px solid #b3261e;color:#b3261e;border-radius:6px;text-decoration:none;font-size:14px">Cancelar este post</a></td></tr>`;
-  }));
-  const corpo = itens.length ? itens.join('') : '<tr><td style="padding:16px 0">Nenhum post agendado para os próximos 8 dias.</td></tr>';
-  const ok = await email(`[Rusemberg Advocacia] Instagram: posts da semana (${itens.length})`,
-    `<div style="font-family:Arial,sans-serif;color:#16181b;max-width:600px">
-<p style="font-size:18px;margin:0 0 4px"><strong>Posts do @rusembergadv nos próximos 8 dias</strong></p>
-<p style="margin:0 0 8px;color:#555">Eles serão publicados sozinhos no horário. Para vetar um post, clique em "Cancelar este post" até 2 horas antes.</p>
-<table style="width:100%;border-collapse:collapse">${corpo}</table>
-<p style="color:#999;font-size:12px;margin-top:16px">Aviso automático do Instagram do escritório.</p></div>`);
-  if (!ok) await db.from('instagram_resumos').delete().eq('semana', semana); // tenta de novo na próxima rodada
+  const r = await fetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/instagram-resumo-agora`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-aviso-chave': chaveAviso },
+    body: JSON.stringify({ de: agora.toISOString(), ate: new Date(agora.getTime() + 8 * 86400_000).toISOString(), titulo: 'Posts do @rusembergadv nos próximos 8 dias' }),
+  }).catch(() => null);
+  const j = r ? await r.json().catch(() => ({})) : {};
+  if (!j.enviado) await db.from('instagram_resumos').delete().eq('semana', semana); // tenta de novo na próxima rodada
+}
+
+// ---------- véspera das datas comemorativas ----------
+// Pedido do Rusemberg (13/12/2026): posts de datas importantes saem à 00h e, na
+// véspera, chega um e-mail só com esse post para aprovar ou cancelar (até 22h).
+// Janela: entre 16 h e 2 h antes da publicação (para 00h, das 8h às 22h da véspera).
+async function rodadaVespera(chaveAviso: string) {
+  const agora = Date.now();
+  const { data: posts } = await db.from('instagram_posts').select('id, publicar_em').eq('status', 'agendado').eq('comemorativa', true)
+    .is('vespera_enviada_em', null).gt('publicar_em', new Date(agora + 2 * 3600_000).toISOString()).lte('publicar_em', new Date(agora + 16 * 3600_000).toISOString());
+  for (const p of posts ?? []) {
+    const { data: res } = await db.from('instagram_posts').update({ vespera_enviada_em: new Date().toISOString() }).eq('id', p.id).is('vespera_enviada_em', null).select('id');
+    if (!res?.length) continue;
+    const quando = new Date(p.publicar_em).toLocaleString('pt-BR', { timeZone: 'America/Fortaleza', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    const r = await fetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/instagram-resumo-agora`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-aviso-chave': chaveAviso },
+      body: JSON.stringify({ de: p.publicar_em, ate: new Date(Date.parse(p.publicar_em) + 1000).toISOString(), titulo: `Data comemorativa: este post sai em ${quando}. Confira e, se quiser, cancele até 2 horas antes.`, assunto: `[Rusemberg Advocacia] Instagram: post de data comemorativa sai em ${quando}` }),
+    }).catch(() => null);
+    const j = r ? await r.json().catch(() => ({})) : {};
+    if (!j.enviado) await db.from('instagram_posts').update({ vespera_enviada_em: null }).eq('id', p.id);
+  }
+}
+
+// Substitutos de posts reprovados (13/12/2026): quando o Rusemberg reprova um post
+// pelo e-mail e diz o que quer, a tarefa agendada de reprovações cria o novo post com
+// substituto_de preenchido. Aqui só se manda o e-mail de aprovação dele, uma vez.
+async function rodadaSubstitutos(chaveAviso: string) {
+  const { data: posts } = await db.from('instagram_posts').select('id, publicar_em').eq('status', 'agendado')
+    .not('substituto_de', 'is', null).is('aviso_substituto_em', null).gt('publicar_em', new Date(Date.now() + 2 * 3600_000).toISOString());
+  for (const p of posts ?? []) {
+    const { data: res } = await db.from('instagram_posts').update({ aviso_substituto_em: new Date().toISOString() }).eq('id', p.id).is('aviso_substituto_em', null).select('id');
+    if (!res?.length) continue;
+    const quando = new Date(p.publicar_em).toLocaleString('pt-BR', { timeZone: 'America/Fortaleza', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    const r = await fetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/instagram-resumo-agora`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-aviso-chave': chaveAviso },
+      body: JSON.stringify({ de: p.publicar_em, ate: new Date(Date.parse(p.publicar_em) + 1000).toISOString(), titulo: `Post refeito a seu pedido. Sai em ${quando}. Se ainda não estiver bom, reprove de novo e diga o que quer.`, assunto: `[Rusemberg Advocacia] Instagram: post refeito para aprovação (sai em ${quando})` }),
+    }).catch(() => null);
+    const j = r ? await r.json().catch(() => ({})) : {};
+    if (!j.enviado) await db.from('instagram_posts').update({ aviso_substituto_em: null }).eq('id', p.id);
+  }
 }
 
 Deno.serve(async (req) => {
   if (req.method !== 'POST') return new Response('método', { status: 405 });
-  const { data: ok } = await db.rpc('aviso_chave_confere', { p_chave: req.headers.get('x-aviso-chave') || '' });
+  const chaveAviso = req.headers.get('x-aviso-chave') || '';
+  const { data: ok } = await db.rpc('aviso_chave_confere', { p_chave: chaveAviso });
   if (!ok) return new Response('não autorizado', { status: 401 });
   if (Deno.env.get('INSTAGRAM_AUTOPOST') === 'false') return new Response('desligado');
   const tok = await token();
   if (tok) await rodadaPublicacao(tok);
-  await rodadaResumo();
+  await rodadaSubstitutos(chaveAviso);
+  await rodadaVespera(chaveAviso);
+  await rodadaResumo(chaveAviso);
   return new Response(tok ? 'ok' : 'sem token');
 });
