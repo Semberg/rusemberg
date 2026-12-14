@@ -1,0 +1,25 @@
+{
+  "id": "2026-12-16-renuncia-heranca",
+  "blocks": [
+    {
+      "say": "Dá para recusar uma herança?",
+      "style": "Confident, authoritative and warm Brazilian Portuguese lawyer with strong presence, opening with a question that hooks the listener",
+      "scene": "<span class='tag'>Herança</span><h1>Dá para <em>recusar</em> uma herança?</h1>"
+    },
+    {
+      "say": "Dá. A renúncia tem de ser expressa, por escritura pública em cartório ou por termo no processo de inventário.",
+      "style": "Clear, steady and credible, explaining with calm authority",
+      "scene": "<span class='tag'>Como fazer</span><h1>Por <em>escritura</em> ou no processo.</h1><p style='margin-top:40px'>Não vale renúncia de boca nem por documento particular.</p><p class='src'>Código Civil, art. 1.806</p>"
+    },
+    {
+      "say": "Não se renuncia só a uma parte, e depois de feita, a renúncia não pode ser desfeita.",
+      "style": "Clear, steady and credible, explaining with calm authority",
+      "scene": "<span class='tag'>Atenção</span><h1>É <em>tudo ou nada</em>, e não tem volta.</h1><p class='src'>Código Civil, arts. 1.808 e 1.812</p>"
+    },
+    {
+      "say": "E se a ideia é passar a sua parte para um irmão, isso não é renúncia: é cessão, e pode pagar imposto. Converse com um advogado antes de assinar.",
+      "style": "Firm, trustworthy and inviting closing, with presence",
+      "scene": "<span class='tag'>Cuidado</span><h1>Quer dar a sua parte a alguém? <em>É cessão.</em></h1><p style='margin-top:40px'>Pode haver imposto de transmissão (ITCD).</p>"
+    }
+  ]
+}
