@@ -22,6 +22,7 @@ ICONES = {
     "sobre": "<circle cx='120' cy='85' r='38'/><path d='M55 200c0-40 30-62 65-62s65 22 65 62'/><path d='M100 165l20 16 20-16' stroke='#E7C766'/>",
     "guias": "<path d='M40 60c30-12 60-12 80 6v134c-20-18-50-18-80-6Z'/><path d='M200 60c-30-12-60-12-80 6v134c20-18 50-18 80-6Z'/><path d='M150 95h28M150 125h28' stroke='#E7C766'/>",
     "atendimento": "<path d='M40 60h160v100H105l-40 32v-32H40Z'/><path d='M80 100h80M80 128h50' stroke='#E7C766'/>",
+    "usucapiao": "<path d='M120 40 200 105H40Z'/><path d='M55 105v95h130v-95'/><rect x='100' y='140' width='40' height='60'/><path d='M150 60v-20h20v36' stroke='#E7C766'/><circle cx='190' cy='190' r='26' stroke='#E7C766'/><path d='M190 176v14l9 6' stroke='#E7C766'/>",
     "empresas": "<rect x='50' y='75' width='140' height='115' rx='8'/><path d='M50 112h140'/><rect x='95' y='45' width='50' height='30' rx='5'/><circle cx='120' cy='112' r='10' stroke='#E7C766' fill='#16191d'/>",
 }
 
@@ -38,6 +39,8 @@ STORIES = {
                 ["Alguns valores dispensam inventário (Lei 6.858/1980)", "Imóvel só muda de nome com a partilha registrada", "Seguro de vida vai direto ao beneficiário"]),
     "testamento": ("Testamento", "Planejar a sucessão em vida evita conflitos e surpresas para a família.",
                    ["Testamento, doação em vida e holding familiar", "Com herdeiros necessários, metade é reservada a eles", "Cada família tem a solução que cabe nela"]),
+    "usucapiao": ("Usucapião", "Quem usa um imóvel como dono há anos, sem escritura, pode regularizar.",
+                  ["Em cartório, quando não há oposição (Lei 6.015/1973, art. 216-A)", "Prazos de 2 a 15 anos, conforme o caso (Código Civil, arts. 1.238 a 1.242)", "Com o registro, o imóvel passa para o seu nome"]),
     "empresas": ("Empresas", "Assessoria jurídica para pequenas e médias empresas, com experiência em gestão.",
                  ["Contrato social e acordo de sócios", "O que fazer quando um sócio falece", "Defesa trabalhista do empregador e escala 5x2"]),
 }
