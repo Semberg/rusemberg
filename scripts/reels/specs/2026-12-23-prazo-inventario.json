@@ -4,7 +4,7 @@
     {
       "say": "Você sabia que o inventário tem prazo?",
       "style": "Confident, authoritative and warm Brazilian Portuguese lawyer with strong presence, opening with a question that hooks the listener",
-      "scene": "<span class='tag'>Inventário</span><h1>O inventário <em>tem prazo.</em></h1>"
+      "scene": "<style>#bg{background:radial-gradient(70% 45% at 20% 18%,rgba(232,196,106,.16),transparent 70%),linear-gradient(170deg,#4A1C26 0%,#2E1118 100%)!important}#bg::after{content:'';position:absolute;right:50px;bottom:30px;width:290px;height:464px;background:url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 320'><g fill='none' stroke='%23DCB651' stroke-width='5' opacity='.22'><path d='M30 10h140M30 310h140'/><path d='M45 10c0 90 110 110 110 150S45 220 45 310'/><path d='M155 10c0 90-110 110-110 150s110 60 110 150'/></g><path d='M70 270q30-30 60 0v30H70z' fill='%23DCB651' opacity='.16'/></svg>\") no-repeat center/contain}p{color:#EADBD5!important}.src{color:#B8999C!important}</style><span class='tag'>Inventário</span><h1>O inventário <em>tem prazo.</em></h1>"
     },
     {
       "say": "A lei dá dois meses, contados do falecimento, para abrir o inventário.",
@@ -21,5 +21,6 @@
       "style": "Firm, trustworthy and inviting closing, with presence",
       "scene": "<span class='tag'>O caminho</span><h1>Família de acordo? <em>Cartório.</em></h1><p style='margin-top:40px'>Com advogado, sem processo judicial.</p><p class='src'>CPC, art. 610</p>"
     }
-  ]
+  ],
+  "folder": "2026-12-23b"
 }
