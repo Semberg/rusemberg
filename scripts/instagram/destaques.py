@@ -85,4 +85,5 @@ async def main(out):
                 await pg.close()
         await b.close()
 
-asyncio.run(main(sys.argv[1] if len(sys.argv) > 1 else "destaques"))
+if __name__ == "__main__":
+    asyncio.run(main(sys.argv[1] if len(sys.argv) > 1 else "destaques"))
