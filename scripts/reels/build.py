@@ -146,16 +146,31 @@ def _b64(name, mime):
     return f"data:{mime};base64," + base64.b64encode(open(os.path.join(ASSETS, name), "rb").read()).decode()
 
 
+def tema_css(t):
+    """Tema opcional do roteiro: {"fundo": css, "claro": bool, "deco": svg}. Sem tema = grafite."""
+    if not t:
+        return ""
+    css = f"#bg{{background:{t['fundo']}}}"
+    if t.get("claro"):
+        css += ("body{color:#26292e}h1 em,.c,.g,.tag,.big{color:#8a6a1f}p,.sub{color:#4a4d52}.src{color:#6d6a62}"
+                ".line,.tag::before{background:#9a7a2c}")
+    else:
+        css += "p,.sub{color:#E3E1DA}.src{color:#BDB9AE}"
+    return css
+
+
 def page_html(spec, starts, ends, total, logo):
     face = lambda fam, f, wt, st="normal": f"@font-face{{font-family:{fam};src:url({_b64(f, 'font/woff2')}) format('woff2');font-weight:{wt};font-style:{st}}}"
     scenes = "".join(f"<div class='scene' id='s{i}'>{b['scene']}</div>" for i, b in enumerate(spec["blocks"]))
     tail = (f"<div class='scene' id='tail' style='align-items:center;text-align:center'>"
             f"<img src='{logo}' style='width:420px;height:420px'>"
-            f"<div style='font-family:Cormorant;font-size:84px;color:#fff;margin-top:30px'>Rusemberg Fernandes</div>"
-            f"<div style='font-size:40px;color:#C9CCD1;margin-top:10px'>Advogado · OAB/PB nº 30.070</div>"
-            f"<div style='font-size:48px;color:#DCB651;font-weight:600;margin-top:50px'>rusemberg.adv.br</div>"
-            f"<p style='margin-top:26px;color:#C9CCD1'>Atendimento presencial e online · link na bio</p></div>")
+            f"<div style='font-family:Cormorant;font-size:84px;margin-top:30px'>Rusemberg Fernandes</div>"
+            f"<div class='sub' style='font-size:40px;margin-top:10px'>Advogado · OAB/PB nº 30.070</div>"
+            f"<div class='g' style='font-size:48px;font-weight:600;margin-top:50px'>rusemberg.adv.br</div>"
+            f"<p style='margin-top:26px'>Atendimento presencial e online · link na bio</p></div>")
     timing = json.dumps({"starts": starts, "ends": ends, "tail": ends[-1], "total": total})
+    tema = tema_css(spec.get("tema"))
+    deco = f"<div id='deco'>{spec['tema']['deco']}</div>" if (spec.get("tema") or {}).get("deco") else ""
     return f"""<html><head><style>
 {face('Cormorant','cormorant-garamond-latin-600-normal.woff2',600)}{face('Cormorant','cormorant-garamond-latin-500-italic.woff2',500,'italic')}
 {face('Barlow','barlow-latin-400-normal.woff2',400)}{face('Barlow','barlow-latin-600-normal.woff2',600)}
@@ -165,13 +180,15 @@ body{{width:{W}px;height:{H}px;overflow:hidden;background:#1E2227;font-family:Ba
 .line{{position:absolute;left:90px;height:4px;background:#DCB651}}
 .scene{{position:absolute;left:90px;right:90px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;opacity:0}}
 h1{{font-family:Cormorant;font-weight:600;line-height:1.02;font-size:120px}}
-h1 em,.c{{font-style:italic;font-weight:500;color:#E8C46A}}.g{{color:#DCB651}}
+h1 em,.c{{font-style:italic;font-weight:500;color:#E8C46A}}.g{{color:#DCB651}}.sub{{color:#C9CCD1}}
 p{{font-size:52px;line-height:1.4;color:#C9CCD1}}
 .tag{{align-self:flex-start;color:#DCB651;font-size:36px;font-weight:600;letter-spacing:4px;text-transform:uppercase;margin-bottom:56px;display:flex;align-items:center;gap:24px}}
 .tag::before{{content:'';width:80px;height:3px;background:#DCB651}}
 .big{{font-family:Cormorant;font-weight:600;font-size:260px;color:#E8C46A;line-height:1}}
 .src{{font-size:32px;color:#8d9299;margin-top:44px}}
-</style></head><body><div id="bg"></div><div class="line" id="ln" style="top:300px;width:0"></div>{scenes}{tail}
+#deco{{position:absolute;right:80px;bottom:190px;width:380px;height:380px;opacity:.5}}#deco svg{{width:100%;height:100%}}
+{tema}
+</style></head><body><div id="bg"></div>{deco}<div class="line" id="ln" style="top:300px;width:0"></div>{scenes}{tail}
 <script>
 const T={timing};
 const ease=x=>x<0?0:x>1?1:1-Math.pow(1-x,3);
@@ -180,7 +197,7 @@ window.render=function(t){{
  document.getElementById('ln').style.width=(160+60*Math.sin(t*1.3))+'px';
  T.starts.forEach((a,i)=>{{const el=document.getElementById('s'+i);const o=fade(t,a-0.25,T.ends[i]+0.2,0.35);el.style.opacity=o;el.style.transform='translateY('+((1-o)*40)+'px)';
    el.querySelectorAll('[data-count]').forEach(n=>{{const v=parseFloat(n.dataset.count);const d=parseInt(n.dataset.decimals||'0');const k=ease((t-a)/1.4);n.textContent=(v*k).toFixed(d).replace('.',',')}})}});
- const ot=fade(t,T.tail,T.total+1,0.4);const tl=document.getElementById('tail');tl.style.opacity=ot;tl.style.transform='scale('+(0.94+0.06*ease((t-T.tail)/0.8))+')';
+ const ot=fade(t,T.tail,T.total+1,0.4);const dc=document.getElementById('deco');if(dc)dc.style.opacity=.5*(1-ot);const tl=document.getElementById('tail');tl.style.opacity=ot;tl.style.transform='scale('+(0.94+0.06*ease((t-T.tail)/0.8))+')';
 }};render(0);
 </script></body></html>"""
 
@@ -230,7 +247,8 @@ def build(spec, key, force=False, new_voice=False):
     starts = [round(LEAD + x, 3) for x in s0]
     ends = [round(LEAD + x, 3) for x in e0]
     total = round(ends[-1] + TAIL, 3)
-    logo = _b64("badge-on-dark-transparent.png", "image/png")
+    claro = (spec.get("tema") or {}).get("claro")
+    logo = _b64("badge-on-light-transparent.png" if claro else "badge-on-dark-transparent.png", "image/png")
     with tempfile.TemporaryDirectory() as tmp:
         wav = os.path.join(tmp, "voz.wav")
         with wave.open(wav, "wb") as w:
