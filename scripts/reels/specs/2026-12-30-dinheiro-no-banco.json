@@ -21,5 +21,10 @@
       "style": "Firm, trustworthy and inviting closing, with presence",
       "scene": "<span class='tag'>Primeiro passo</span><h1>Certidão de óbito e <em>extratos</em>.</h1><p style='margin-top:40px'>Com eles, o pedido começa certo.</p>"
     }
-  ]
+  ],
+  "folder": "2026-12-28b",
+  "tema": {
+    "fundo": "radial-gradient(70% 45% at 15% 15%,rgba(220,182,81,.18),transparent 70%),linear-gradient(170deg,#17452F,#0C2A1C)",
+    "deco": "<svg viewBox='0 0 100 100' fill='none' stroke='#DCB651' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M10 38 50 14 90 38Z'/><path d='M14 44H86M20 50V76M38 50V76M62 50V76M80 50V76M14 82H86M8 90H92'/><circle cx='50' cy='29' r='4'/></svg>"
+  }
 }

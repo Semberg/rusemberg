@@ -21,5 +21,11 @@
       "style": "Firm, trustworthy and inviting closing, with presence",
       "scene": "<span class='tag'>Os tipos</span><h1>Público, cerrado <em>ou particular.</em></h1><p style='margin-top:40px'>Cada um com regras próprias.</p><p class='src'>Código Civil, art. 1.862</p>"
     }
-  ]
+  ],
+  "folder": "2027-01-01b",
+  "tema": {
+    "claro": true,
+    "fundo": "radial-gradient(70% 45% at 90% 10%,#fff,transparent 70%),#F1EADB",
+    "deco": "<svg viewBox='0 0 100 100' fill='none' stroke='#9a7a2c' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M22 10H66L80 24V90H22Z'/><path d='M66 10V24H80M32 36H68M32 46H68M32 56H56'/><path d='M32 78q6-12 12 0t12-2'/><circle cx='68' cy='76' r='7'/></svg>"
+  }
 }

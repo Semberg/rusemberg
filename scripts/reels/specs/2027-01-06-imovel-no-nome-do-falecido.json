@@ -21,5 +21,10 @@
       "style": "Firm, trustworthy and inviting closing, with presence",
       "scene": "<span class='tag'>Não deixe para depois</span><h1>Imóvel regular <em>vale mais.</em></h1>"
     }
-  ]
+  ],
+  "folder": "2027-01-04b",
+  "tema": {
+    "fundo": "radial-gradient(70% 45% at 85% 20%,rgba(255,214,150,.20),transparent 70%),linear-gradient(170deg,#7B3D25,#4A2114)",
+    "deco": "<svg viewBox='0 0 100 100' fill='none' stroke='#F0C987' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M10 48 50 14 90 48'/><path d='M20 42V88H80V42'/><path d='M42 88V62H58V88M28 54H36V64H28ZM64 54H72V64H64Z'/></svg>"
+  }
 }
